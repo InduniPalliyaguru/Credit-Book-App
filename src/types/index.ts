@@ -1,0 +1,24 @@
+export interface Customer {
+  id: string
+  userId: string
+  name: string
+  nickname?: string
+  phone: string
+  address?: string
+  creditLimit?: number
+  balance: number
+  lastTransactionAt?: number
+  createdAt: number
+}
+
+export type TransactionType = "credit" | "payment"
+
+export interface Transaction {
+  id: string
+  userId: string
+  customerId: string
+  type: TransactionType
+  amount: number
+  note?: string
+  createdAt: number
+}
