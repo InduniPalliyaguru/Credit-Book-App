@@ -1,17 +1,33 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Text, View } from "react-native"
 import { router } from "expo-router"
 import Screen from "@/components/Screen"
 import AppInput from "@/components/AppInput"
 import AppButton from "@/components/AppButton"
+import { useAppDispatch, useAppSelector } from "@/store/hooks"
+import { clearError, loginThunk } from "@/store/authSlice"
 
 export default function Login() {
+  const dispatch = useAppDispatch()
+  const { loading, error } = useAppSelector((state) => state.auth)
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
+  const [formError, setFormError] = useState("")
+
+  useEffect(() => {
+    dispatch(clearError())
+  }, [dispatch])
 
   const handleLogin = () => {
-    router.replace("/home")
+    if (!email.trim() || !password) {
+      setFormError("Please enter your email and password.")
+      return
+    }
+    setFormError("")
+    dispatch(loginThunk({ email: email.trim(), password }))
   }
+
+  const message = formError || error
 
   return (
     <Screen back>
@@ -46,8 +62,14 @@ export default function Login() {
         </Text>
       </View>
 
+      {message ? (
+        <Text className="mt-4 text-sm text-danger dark:text-danger-night">
+          {message}
+        </Text>
+      ) : null}
+
       <View className="mt-6">
-        <AppButton title="Log in" onPress={handleLogin} />
+        <AppButton title="Log in" onPress={handleLogin} loading={loading} />
       </View>
 
       <View className="flex-1" />

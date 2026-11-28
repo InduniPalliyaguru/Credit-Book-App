@@ -1,11 +1,17 @@
-import { Tabs } from "expo-router"
+import { Redirect, Tabs } from "expo-router"
 import MaterialIcons from "@react-native-vector-icons/material-icons"
 import { useColorScheme } from "nativewind"
 import { colors } from "@/constants/colors"
+import { useAppSelector } from "@/store/hooks"
 
 export default function DashboardLayout() {
   const { colorScheme } = useColorScheme()
   const theme = colors[colorScheme === "dark" ? "dark" : "light"]
+  const user = useAppSelector((state) => state.auth.user)
+
+  if (!user) {
+    return <Redirect href="/welcome" />
+  }
 
   return (
     <Tabs
