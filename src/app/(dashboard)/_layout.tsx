@@ -1,13 +1,23 @@
+import { useEffect } from "react"
 import { Redirect, Tabs } from "expo-router"
 import MaterialIcons from "@react-native-vector-icons/material-icons"
 import { useColorScheme } from "nativewind"
 import { colors } from "@/constants/colors"
-import { useAppSelector } from "@/store/hooks"
+import { useAppDispatch, useAppSelector } from "@/store/hooks"
+import { fetchCustomers } from "@/store/customerSlice"
 
 export default function DashboardLayout() {
+  const dispatch = useAppDispatch()
   const { colorScheme } = useColorScheme()
   const theme = colors[colorScheme === "dark" ? "dark" : "light"]
   const user = useAppSelector((state) => state.auth.user)
+  const uid = user?.uid
+
+  useEffect(() => {
+    if (uid) {
+      dispatch(fetchCustomers(uid))
+    }
+  }, [uid, dispatch])
 
   if (!user) {
     return <Redirect href="/welcome" />
