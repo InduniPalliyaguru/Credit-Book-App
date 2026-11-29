@@ -5,10 +5,18 @@ export interface Customer {
   nickname?: string
   phone: string
   address?: string
-  creditLimit?: number
+  creditLimit?: number | null
   balance: number
   lastTransactionAt?: number
   createdAt: number
+}
+
+export interface CustomerInput {
+  name: string
+  nickname: string
+  phone: string
+  address: string
+  creditLimit: number | null
 }
 
 export type TransactionType = "credit" | "payment"

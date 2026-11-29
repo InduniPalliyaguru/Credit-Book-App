@@ -20,3 +20,18 @@ export const getAuthErrorMessage = (error: unknown): string => {
       return "Something went wrong. Please try again."
   }
 }
+
+export const getDataErrorMessage = (error: unknown): string => {
+  const code = (error as { code?: string })?.code
+
+  switch (code) {
+    case "permission-denied":
+      return "You don’t have permission to do that. Please log in again."
+    case "unavailable":
+      return "Can’t reach the server. Please check your internet connection."
+    case "not-found":
+      return "This record no longer exists."
+    default:
+      return "Something went wrong. Please try again."
+  }
+}
