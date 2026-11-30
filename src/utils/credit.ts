@@ -21,3 +21,25 @@ export const getStatus = (customer: Customer): CreditStatus => {
   if (ratio >= 0.8) return "near"
   return "good"
 }
+
+export const signedAmount = (t: {
+  type: "credit" | "payment"
+  amount: number
+}) => (t.type === "credit" ? t.amount : -t.amount)
+
+export const formatDateTime = (timestamp: number) => {
+  const date = new Date(timestamp)
+  const now = new Date()
+  const time = date.toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  })
+  const startOfDay = (d: Date) =>
+    new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+  const diffDays = Math.round((startOfDay(now) - startOfDay(date)) / 86400000)
+
+  if (diffDays === 0) return `Today · ${time}`
+  if (diffDays === 1) return `Yesterday · ${time}`
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+}
