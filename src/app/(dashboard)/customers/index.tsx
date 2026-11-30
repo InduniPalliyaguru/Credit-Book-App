@@ -45,7 +45,7 @@ export default function Customers() {
   }, [items, query, filter])
 
   const openCustomer = useCallback((id: string) => {
-    router.push({ pathname: "/customers/form", params: { id } })
+    router.push({ pathname: "/customers/[id]", params: { id } })
   }, [])
 
   const handleRefresh = async () => {

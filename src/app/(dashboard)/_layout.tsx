@@ -5,6 +5,7 @@ import { useColorScheme } from "nativewind"
 import { colors } from "@/constants/colors"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import { fetchCustomers } from "@/store/customerSlice"
+import { fetchTransactions } from "@/store/transactionSlice"
 
 export default function DashboardLayout() {
   const dispatch = useAppDispatch()
@@ -16,6 +17,7 @@ export default function DashboardLayout() {
   useEffect(() => {
     if (uid) {
       dispatch(fetchCustomers(uid))
+      dispatch(fetchTransactions(uid))
     }
   }, [uid, dispatch])
 

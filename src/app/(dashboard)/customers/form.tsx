@@ -14,6 +14,7 @@ import {
 } from "@/store/customerSlice"
 import { CustomerInput } from "@/types"
 import { formatMoney } from "@/utils/credit"
+import { removeTransactionsOfCustomer } from "@/store/transactionSlice"
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -84,18 +85,23 @@ export default function CustomerForm() {
   }
 
   const handleDelete = () => {
-    if (!customer) return
+    if (!customer || !userId) return
     Alert.alert(
       "Delete customer?",
-      `${customer.name} will be removed permanently.`,
+      `${customer.name} and all their entries will be removed permanently.`,
       [
         { text: "Cancel", style: "cancel" },
         {
           text: "Delete",
           style: "destructive",
           onPress: async () => {
-            const result = await dispatch(deleteCustomerThunk(customer.id))
-            if (deleteCustomerThunk.fulfilled.match(result)) router.back()
+            const result = await dispatch(
+              deleteCustomerThunk({ id: customer.id, userId }),
+            )
+            if (deleteCustomerThunk.fulfilled.match(result)) {
+              dispatch(removeTransactionsOfCustomer(customer.id))
+              router.dismissTo("/customers")
+            }
           },
         },
       ],
