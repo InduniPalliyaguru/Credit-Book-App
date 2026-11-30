@@ -9,6 +9,8 @@ import * as customerService from "@/service/customer.service"
 import { getDataErrorMessage } from "@/utils/firebaseError"
 import { logoutThunk } from "./authSlice"
 import { Customer, CustomerInput } from "@/types"
+import { addTransactionThunk, deleteTransactionThunk } from "./transactionSlice"
+import { signedAmount } from "@/utils/credit"
 
 interface CustomerState {
   items: Customer[]
@@ -61,11 +63,11 @@ export const updateCustomerThunk = createAsyncThunk<
 
 export const deleteCustomerThunk = createAsyncThunk<
   string,
-  string,
+  { id: string; userId: string },
   ThunkConfig
->("customers/delete", async (id, { rejectWithValue }) => {
+>("customers/delete", async ({ id, userId }, { rejectWithValue }) => {
   try {
-    await customerService.deleteCustomer(id)
+    await customerService.deleteCustomer(userId, id)
     return id
   } catch (e) {
     return rejectWithValue(getDataErrorMessage(e))
@@ -96,6 +98,21 @@ const customerSlice = createSlice({
       })
       .addCase(deleteCustomerThunk.fulfilled, (state, action) => {
         state.items = state.items.filter((c) => c.id !== action.payload)
+      })
+      .addCase(addTransactionThunk.fulfilled, (state, action) => {
+        const t = action.payload
+        const customer = state.items.find((c) => c.id === t.customerId)
+        if (customer) {
+          customer.balance += signedAmount(t)
+          customer.lastTransactionAt = t.createdAt
+        }
+      })
+      .addCase(deleteTransactionThunk.fulfilled, (state, action) => {
+        const t = action.payload
+        const customer = state.items.find((c) => c.id === t.customerId)
+        if (customer) {
+          customer.balance -= signedAmount(t)
+        }
       })
       .addCase(logoutThunk.fulfilled, () => initialState)
       .addMatcher(
