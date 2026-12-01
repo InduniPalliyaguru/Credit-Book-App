@@ -9,10 +9,11 @@ import { formatDateTime, formatMoney } from "@/utils/credit"
 type Props = {
   transaction: Transaction
   title: string
+  subtitle?: string
   onDelete?: (transaction: Transaction) => void
 }
 
-function TransactionRow({ transaction, title, onDelete }: Props) {
+function TransactionRow({ transaction, title, subtitle, onDelete }: Props) {
   const { colorScheme } = useColorScheme()
   const theme = colors[colorScheme === "dark" ? "dark" : "light"]
   const isCredit = transaction.type === "credit"
@@ -38,7 +39,11 @@ function TransactionRow({ transaction, title, onDelete }: Props) {
         >
           {title}
         </Text>
-        <Text className="text-xs text-muted dark:text-night-muted">
+        <Text
+          numberOfLines={1}
+          className="text-xs text-muted dark:text-night-muted"
+        >
+          {subtitle ? `${subtitle} · ` : ""}
           {formatDateTime(transaction.createdAt)}
         </Text>
       </View>
