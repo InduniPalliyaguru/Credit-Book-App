@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useMemo, useState, useEffect } from "react"
 import {
   ActivityIndicator,
   FlatList,
@@ -8,7 +8,7 @@ import {
   View,
 } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
-import { router } from "expo-router"
+import { router, useLocalSearchParams } from "expo-router"
 import MaterialIcons from "@react-native-vector-icons/material-icons"
 import { useColorScheme } from "nativewind"
 import AppInput from "@/components/AppInput"
@@ -35,6 +35,18 @@ export default function Customers() {
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState<"all" | CreditStatus>("all")
   const [refreshing, setRefreshing] = useState(false)
+
+  const params = useLocalSearchParams<{ filter?: string; t?: string }>()
+
+  useEffect(() => {
+    if (
+      params.filter === "over" ||
+      params.filter === "near" ||
+      params.filter === "good"
+    ) {
+      setFilter(params.filter)
+    }
+  }, [params.filter, params.t])
 
   const data = useMemo(() => {
     const q = query.trim().toLowerCase()
