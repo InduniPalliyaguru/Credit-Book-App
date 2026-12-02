@@ -12,11 +12,16 @@ export const STATUS_LABEL: Record<CreditStatus, string> = {
 export const formatMoney = (amount: number) =>
   `Rs. ${amount.toLocaleString("en-US")}`
 
-export const getLimit = (customer: Customer) =>
-  customer.creditLimit ?? DEFAULT_CREDIT_LIMIT
+export const getLimit = (
+  customer: Customer,
+  defaultLimit: number = DEFAULT_CREDIT_LIMIT,
+) => customer.creditLimit ?? defaultLimit
 
-export const getStatus = (customer: Customer): CreditStatus => {
-  const ratio = customer.balance / getLimit(customer)
+export const getStatus = (
+  customer: Customer,
+  defaultLimit: number = DEFAULT_CREDIT_LIMIT,
+): CreditStatus => {
+  const ratio = customer.balance / getLimit(customer, defaultLimit)
   if (ratio > 1) return "over"
   if (ratio >= 0.8) return "near"
   return "good"
