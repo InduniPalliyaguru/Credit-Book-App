@@ -43,3 +43,9 @@ export interface TransactionInput {
   amount: number
   note: string
 }
+
+export interface AppSettings {
+  defaultCreditLimit: number
+  remindersEnabled: boolean
+  biometricEnabled: boolean
+}
