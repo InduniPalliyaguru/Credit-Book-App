@@ -14,6 +14,7 @@ import { fetchTransactions } from "@/store/transactionSlice"
 import { formatMoney, getStatus } from "@/utils/credit"
 import { getTodayTotals, getWeeklyCredit } from "@/utils/stats"
 import { useDefaultLimit } from "@/hooks/useDefaultLimit"
+import { useTheme } from "@/hooks/useTheme"
 
 const getGreeting = () => {
   const hour = new Date().getHours()
@@ -33,6 +34,7 @@ export default function Home() {
   const transactions = useAppSelector((state) => state.transactions.items)
   const [refreshing, setRefreshing] = useState(false)
   const defaultLimit = useDefaultLimit()
+  const { isDark, toggle } = useTheme()
 
   const shopName = user?.displayName ?? "Your shop"
 
@@ -85,14 +87,28 @@ export default function Home() {
         style={{ paddingTop: insets.top + 12 }}
         className="rounded-b-[32px] bg-night-header px-5 pb-20"
       >
-        <View className="flex-row items-center gap-3">
-          <Avatar name={shopName} size={46} />
-          <View>
-            <Text className="text-xs text-night-muted">{getGreeting()}</Text>
-            <Text className="text-lg font-extrabold text-white">
-              {shopName}
-            </Text>
+        <View className="flex-row items-center justify-between">
+          <View className="flex-row items-center gap-3">
+            <Avatar name={shopName} size={46} />
+            <View>
+              <Text className="text-xs text-night-muted">{getGreeting()}</Text>
+              <Text className="text-lg font-extrabold text-white">
+                {shopName}
+              </Text>
+            </View>
           </View>
+
+          <Pressable
+            onPress={toggle}
+            hitSlop={10}
+            className="h-11 w-11 items-center justify-center rounded-2xl bg-white/15"
+          >
+            <MaterialIcons
+              name={isDark ? "light-mode" : "dark-mode"}
+              size={22}
+              color="#fff"
+            />
+          </Pressable>
         </View>
       </View>
 
