@@ -6,6 +6,7 @@ import { colors } from "@/constants/colors"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import { fetchCustomers } from "@/store/customerSlice"
 import { fetchTransactions } from "@/store/transactionSlice"
+import { loadSettingsThunk } from "@/store/settingsSlice"
 
 export default function DashboardLayout() {
   const dispatch = useAppDispatch()
@@ -18,6 +19,7 @@ export default function DashboardLayout() {
     if (uid) {
       dispatch(fetchCustomers(uid))
       dispatch(fetchTransactions(uid))
+      dispatch(loadSettingsThunk(uid))
     }
   }, [uid, dispatch])
 

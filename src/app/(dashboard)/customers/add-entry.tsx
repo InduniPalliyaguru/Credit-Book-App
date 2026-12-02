@@ -12,6 +12,7 @@ import {
 } from "@/store/transactionSlice"
 import { formatMoney, getLimit } from "@/utils/credit"
 import { useEffect } from "react"
+import { useDefaultLimit } from "@/hooks/useDefaultLimit"
 
 const QUICK_AMOUNTS = [500, 1000, 2000, 5000]
 
@@ -21,6 +22,7 @@ export default function AddEntry() {
   const userId = useAppSelector((state) => state.auth.user?.uid)
   const customers = useAppSelector((state) => state.customers.items)
   const { loading, error } = useAppSelector((state) => state.transactions)
+  const defaultLimit = useDefaultLimit()
 
   const [type, setType] = useState<"credit" | "payment">(
     params.type === "payment" ? "payment" : "credit",
@@ -52,7 +54,7 @@ export default function AddEntry() {
   const newBalance = customer
     ? customer.balance + (type === "credit" ? amountNumber : -amountNumber)
     : 0
-  const limit = customer ? getLimit(customer) : 0
+  const limit = customer ? getLimit(customer, defaultLimit) : 0
   const exceeds =
     !!customer && validAmount && type === "credit" && newBalance > limit
   const overpaid =
@@ -165,7 +167,7 @@ export default function AddEntry() {
       {customer ? (
         <Text className="mt-3 text-xs text-muted dark:text-night-muted">
           {customer.name} · balance {formatMoney(customer.balance)} · limit{" "}
-          {formatMoney(getLimit(customer))}
+          {formatMoney(limit)}
         </Text>
       ) : null}
 

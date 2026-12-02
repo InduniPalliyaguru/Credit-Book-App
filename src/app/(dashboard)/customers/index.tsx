@@ -17,6 +17,7 @@ import { colors } from "@/constants/colors"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import { fetchCustomers } from "@/store/customerSlice"
 import { CreditStatus, getStatus } from "@/utils/credit"
+import { useDefaultLimit } from "@/hooks/useDefaultLimit"
 
 const FILTERS: { key: "all" | CreditStatus; label: string }[] = [
   { key: "all", label: "All" },
@@ -31,6 +32,7 @@ export default function Customers() {
   const theme = colors[colorScheme === "dark" ? "dark" : "light"]
   const user = useAppSelector((state) => state.auth.user)
   const { items, loading, error } = useAppSelector((state) => state.customers)
+  const defaultLimit = useDefaultLimit()
 
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState<"all" | CreditStatus>("all")
@@ -52,9 +54,12 @@ export default function Customers() {
     const q = query.trim().toLowerCase()
     return items.filter((c) => {
       const text = `${c.name} ${c.nickname ?? ""} ${c.phone}`.toLowerCase()
-      return text.includes(q) && (filter === "all" || getStatus(c) === filter)
+      return (
+        text.includes(q) &&
+        (filter === "all" || getStatus(c, defaultLimit) === filter)
+      )
     })
-  }, [items, query, filter])
+  }, [items, query, filter, defaultLimit])
 
   const openCustomer = useCallback((id: string) => {
     router.push({ pathname: "/customers/[id]", params: { id } })
@@ -126,7 +131,11 @@ export default function Customers() {
             data={data}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => (
-              <CustomerRow customer={item} onPress={openCustomer} />
+              <CustomerRow
+                customer={item}
+                onPress={openCustomer}
+                defaultLimit={defaultLimit}
+              />
             )}
             contentContainerClassName="gap-2 px-5 pb-28 pt-2"
             refreshControl={

@@ -13,6 +13,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import { deleteTransactionThunk } from "@/store/transactionSlice"
 import { Transaction } from "@/types"
 import { formatMoney, getLimit, getStatus } from "@/utils/credit"
+import { useDefaultLimit } from "@/hooks/useDefaultLimit"
 
 export default function CustomerDetail() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -20,6 +21,7 @@ export default function CustomerDetail() {
   const insets = useSafeAreaInsets()
   const { colorScheme } = useColorScheme()
   const theme = colors[colorScheme === "dark" ? "dark" : "light"]
+  const defaultLimit = useDefaultLimit()
 
   const customer = useAppSelector((state) =>
     state.customers.items.find((c) => c.id === id),
@@ -50,8 +52,8 @@ export default function CustomerDetail() {
 
   if (!customer) return null
 
-  const status = getStatus(customer)
-  const limit = getLimit(customer)
+  const status = getStatus(customer, defaultLimit)
+  const limit = getLimit(customer, defaultLimit)
   const percent = Math.round((customer.balance / limit) * 100)
   const barColor =
     status === "over"

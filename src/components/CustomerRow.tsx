@@ -8,9 +8,10 @@ import { formatMoney, getStatus } from "@/utils/credit"
 type Props = {
   customer: Customer
   onPress: (id: string) => void
+  defaultLimit: number
 }
 
-function CustomerRow({ customer, onPress }: Props) {
+function CustomerRow({ customer, onPress, defaultLimit }: Props) {
   return (
     <Pressable
       onPress={() => onPress(customer.id)}
@@ -37,7 +38,7 @@ function CustomerRow({ customer, onPress }: Props) {
         <Text className="text-sm font-bold text-ink dark:text-night-ink">
           {formatMoney(customer.balance)}
         </Text>
-        <StatusBadge status={getStatus(customer)} />
+        <StatusBadge status={getStatus(customer, defaultLimit)} />
       </View>
     </Pressable>
   )

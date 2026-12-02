@@ -13,6 +13,7 @@ import { fetchCustomers } from "@/store/customerSlice"
 import { fetchTransactions } from "@/store/transactionSlice"
 import { formatMoney, getStatus } from "@/utils/credit"
 import { getTodayTotals, getWeeklyCredit } from "@/utils/stats"
+import { useDefaultLimit } from "@/hooks/useDefaultLimit"
 
 const getGreeting = () => {
   const hour = new Date().getHours()
@@ -31,6 +32,7 @@ export default function Home() {
   const customers = useAppSelector((state) => state.customers.items)
   const transactions = useAppSelector((state) => state.transactions.items)
   const [refreshing, setRefreshing] = useState(false)
+  const defaultLimit = useDefaultLimit()
 
   const shopName = user?.displayName ?? "Your shop"
 
@@ -39,8 +41,8 @@ export default function Home() {
     [customers],
   )
   const overCount = useMemo(
-    () => customers.filter((c) => getStatus(c) === "over").length,
-    [customers],
+    () => customers.filter((c) => getStatus(c, defaultLimit) === "over").length,
+    [customers, defaultLimit],
   )
   const today = useMemo(() => getTodayTotals(transactions), [transactions])
   const week = useMemo(() => getWeeklyCredit(transactions), [transactions])

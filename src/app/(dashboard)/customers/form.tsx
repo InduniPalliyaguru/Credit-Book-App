@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from "expo-router"
 import Screen from "@/components/Screen"
 import AppInput from "@/components/AppInput"
 import AppButton from "@/components/AppButton"
-import { DEFAULT_CREDIT_LIMIT } from "@/constants/config"
+import { useDefaultLimit } from "@/hooks/useDefaultLimit"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import {
   addCustomerThunk,
@@ -35,6 +35,7 @@ export default function CustomerForm() {
     state.customers.items.find((c) => c.id === id),
   )
   const { loading, error } = useAppSelector((state) => state.customers)
+  const defaultLimit = useDefaultLimit()
 
   const isEdit = !!customer
 
@@ -149,7 +150,7 @@ export default function CustomerForm() {
           />
         </Field>
         <Field
-          label={`Credit limit (empty = default ${formatMoney(DEFAULT_CREDIT_LIMIT)})`}
+          label={`Credit limit (empty = default ${formatMoney(defaultLimit)})`}
         >
           <AppInput
             placeholder="e.g. 10000"
