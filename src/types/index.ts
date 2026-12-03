@@ -5,6 +5,7 @@ export interface Customer {
   nickname?: string
   phone: string
   address?: string
+  photo?: string | null
   creditLimit?: number | null
   balance: number
   lastTransactionAt?: number
@@ -16,6 +17,7 @@ export interface CustomerInput {
   nickname: string
   phone: string
   address: string
+  photo: string | null
   creditLimit: number | null
 }
 

@@ -1,4 +1,5 @@
 import { Text, View } from "react-native"
+import { Image } from "expo-image"
 
 const PALETTES = [
   { bg: "#EBC9AE", fg: "#7A4524" },
@@ -8,13 +9,23 @@ const PALETTES = [
   { bg: "#BFD7E6", fg: "#2D5870" },
 ]
 
-export default function Avatar({
-  name,
-  size = 44,
-}: {
+type Props = {
   name: string
   size?: number
-}) {
+  photo?: string | null
+}
+
+export default function Avatar({ name, size = 44, photo }: Props) {
+  if (photo) {
+    return (
+      <Image
+        source={{ uri: photo }}
+        contentFit="cover"
+        style={{ width: size, height: size, borderRadius: size * 0.32 }}
+      />
+    )
+  }
+
   const initials = name
     .trim()
     .split(/\s+/)
