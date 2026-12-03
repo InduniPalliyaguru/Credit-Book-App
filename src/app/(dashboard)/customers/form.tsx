@@ -17,6 +17,7 @@ import { formatMoney } from "@/utils/credit"
 import { removeTransactionsOfCustomer } from "@/store/transactionSlice"
 import Avatar from "@/components/Avatar"
 import { pickCustomerPhoto, PhotoSource } from "@/service/image.service"
+import * as Contacts from "expo-contacts/legacy"
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -65,6 +66,25 @@ export default function CustomerForm() {
         "Please allow camera access in your phone settings to take a photo.",
       )
     }
+  }
+
+  const handleImportContact = async () => {
+    const { status } = await Contacts.requestPermissionsAsync()
+    if (status !== "granted") {
+      Alert.alert(
+        "Permission needed",
+        "Please allow contacts access to import a customer.",
+      )
+      return
+    }
+
+    const contact = await Contacts.presentContactPickerAsync()
+    if (!contact) return
+
+    if (contact.name) setName(contact.name)
+
+    const number = contact.phoneNumbers?.[0]?.number
+    if (number) setPhone(number.replace(/[^0-9+]/g, ""))
   }
 
   const handleSave = async () => {
@@ -164,6 +184,16 @@ export default function CustomerForm() {
           ) : null}
         </View>
       </View>
+
+      {!isEdit ? (
+        <View className="mt-5">
+          <AppButton
+            title="Import from contacts"
+            variant="outline"
+            onPress={handleImportContact}
+          />
+        </View>
+      ) : null}
 
       <View className="mt-6 gap-4">
         <Field label="Full name *">
