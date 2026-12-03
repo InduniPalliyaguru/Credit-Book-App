@@ -12,8 +12,14 @@ import { colors } from "@/constants/colors"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import { deleteTransactionThunk } from "@/store/transactionSlice"
 import { Transaction } from "@/types"
-import { formatMoney, getLimit, getStatus } from "@/utils/credit"
+import {
+  buildReminderMessage,
+  formatMoney,
+  getLimit,
+  getStatus,
+} from "@/utils/credit"
 import { useDefaultLimit } from "@/hooks/useDefaultLimit"
+import * as SMS from "expo-sms"
 
 export default function CustomerDetail() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -22,6 +28,7 @@ export default function CustomerDetail() {
   const { colorScheme } = useColorScheme()
   const theme = colors[colorScheme === "dark" ? "dark" : "light"]
   const defaultLimit = useDefaultLimit()
+  const shopName = useAppSelector((state) => state.auth.user?.displayName)
 
   const customer = useAppSelector((state) =>
     state.customers.items.find((c) => c.id === id),
@@ -51,6 +58,28 @@ export default function CustomerDetail() {
   )
 
   if (!customer) return null
+
+  const sendReminder = async () => {
+    if (customer.balance <= 0) {
+      Alert.alert(
+        "Nothing to remind",
+        `${customer.name} has no outstanding balance.`,
+      )
+      return
+    }
+    if (!(await SMS.isAvailableAsync())) {
+      Alert.alert("SMS not available", "This device can’t send SMS messages.")
+      return
+    }
+    await SMS.sendSMSAsync(
+      [customer.phone],
+      buildReminderMessage(
+        customer.name,
+        shopName ?? "our shop",
+        customer.balance,
+      ),
+    )
+  }
 
   const status = getStatus(customer, defaultLimit)
   const limit = getLimit(customer, defaultLimit)
@@ -153,6 +182,12 @@ export default function CustomerDetail() {
           className="h-[54px] w-[54px] items-center justify-center rounded-2xl bg-sand dark:bg-night-surface"
         >
           <MaterialIcons name="phone" size={22} color={theme.success} />
+        </Pressable>
+        <Pressable
+          onPress={sendReminder}
+          className="h-[54px] w-[54px] items-center justify-center rounded-2xl bg-sand dark:bg-night-surface"
+        >
+          <MaterialIcons name="sms" size={22} color={theme.brand} />
         </Pressable>
       </View>
 

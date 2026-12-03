@@ -48,3 +48,10 @@ export const formatDateTime = (timestamp: number) => {
   if (diffDays === 1) return `Yesterday · ${time}`
   return date.toLocaleDateString("en-US", { month: "short", day: "numeric" })
 }
+
+export const buildReminderMessage = (
+  customerName: string,
+  shopName: string,
+  balance: number,
+) =>
+  `Hello ${customerName.split(" ")[0]}, this is a friendly reminder from ${shopName}: your outstanding balance is ${formatMoney(balance)}. Thank you!`
