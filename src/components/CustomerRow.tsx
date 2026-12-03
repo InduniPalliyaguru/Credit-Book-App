@@ -17,7 +17,7 @@ function CustomerRow({ customer, onPress, defaultLimit }: Props) {
       onPress={() => onPress(customer.id)}
       className="flex-row items-center gap-3 rounded-2xl bg-white p-3 active:opacity-80 dark:bg-night-card"
     >
-      <Avatar name={customer.name} />
+      <Avatar name={customer.name} photo={customer.photo} />
 
       <View className="flex-1">
         <Text

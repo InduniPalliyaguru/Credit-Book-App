@@ -149,7 +149,7 @@ export default function AddEntry() {
                   : "bg-sand dark:bg-night-surface"
               }`}
             >
-              <Avatar name={c.name} size={24} />
+              <Avatar name={c.name} size={24} photo={c.photo} />
               <Text
                 className={`text-xs font-semibold ${
                   selectedId === c.id

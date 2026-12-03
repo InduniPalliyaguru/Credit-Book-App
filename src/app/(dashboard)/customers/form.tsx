@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useState } from "react"
-import { Alert, Text, View } from "react-native"
+import { Alert, Text, View, Pressable } from "react-native"
 import { router, useLocalSearchParams } from "expo-router"
 import Screen from "@/components/Screen"
 import AppInput from "@/components/AppInput"
@@ -15,6 +15,8 @@ import {
 import { CustomerInput } from "@/types"
 import { formatMoney } from "@/utils/credit"
 import { removeTransactionsOfCustomer } from "@/store/transactionSlice"
+import Avatar from "@/components/Avatar"
+import { pickCustomerPhoto, PhotoSource } from "@/service/image.service"
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -46,11 +48,24 @@ export default function CustomerForm() {
   const [creditLimit, setCreditLimit] = useState(
     customer?.creditLimit?.toString() ?? "",
   )
+  const [photo, setPhoto] = useState<string | null>(customer?.photo ?? null)
   const [formError, setFormError] = useState("")
 
   useEffect(() => {
     dispatch(clearCustomerError())
   }, [dispatch])
+
+  const handlePhoto = async (source: PhotoSource) => {
+    try {
+      const picked = await pickCustomerPhoto(source)
+      if (picked) setPhoto(picked)
+    } catch {
+      Alert.alert(
+        "Permission needed",
+        "Please allow camera access in your phone settings to take a photo.",
+      )
+    }
+  }
 
   const handleSave = async () => {
     const limit = creditLimit.trim()
@@ -68,6 +83,7 @@ export default function CustomerForm() {
       nickname: nickname.trim(),
       phone: phone.trim(),
       address: address.trim(),
+      photo,
       creditLimit: limit ? Number(limit) : null,
     }
 
@@ -116,6 +132,38 @@ export default function CustomerForm() {
       <Text className="mt-6 text-3xl font-extrabold text-ink dark:text-night-ink">
         {isEdit ? "Edit customer" : "New customer"}
       </Text>
+
+      <View className="mt-6 items-center gap-3">
+        <Avatar name={name || "?"} photo={photo} size={88} />
+        <View className="flex-row gap-3">
+          <Pressable
+            onPress={() => handlePhoto("camera")}
+            className="rounded-xl bg-sand px-4 py-2 dark:bg-night-surface"
+          >
+            <Text className="text-xs font-semibold text-ink dark:text-night-ink">
+              Camera
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() => handlePhoto("gallery")}
+            className="rounded-xl bg-sand px-4 py-2 dark:bg-night-surface"
+          >
+            <Text className="text-xs font-semibold text-ink dark:text-night-ink">
+              Gallery
+            </Text>
+          </Pressable>
+          {photo ? (
+            <Pressable
+              onPress={() => setPhoto(null)}
+              className="rounded-xl bg-danger/15 px-4 py-2 dark:bg-danger-night/15"
+            >
+              <Text className="text-xs font-semibold text-danger dark:text-danger-night">
+                Remove
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
+      </View>
 
       <View className="mt-6 gap-4">
         <Field label="Full name *">

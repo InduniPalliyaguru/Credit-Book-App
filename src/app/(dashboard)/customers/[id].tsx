@@ -97,7 +97,7 @@ export default function CustomerDetail() {
         </View>
 
         <View className="mt-4 flex-row items-center gap-4">
-          <Avatar name={customer.name} size={64} />
+          <Avatar name={customer.name} size={64} photo={customer.photo} />
           <View className="flex-1">
             <Text
               numberOfLines={1}
