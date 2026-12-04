@@ -7,6 +7,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import { fetchCustomers } from "@/store/customerSlice"
 import { fetchTransactions } from "@/store/transactionSlice"
 import { loadSettingsThunk } from "@/store/settingsSlice"
+import BiometricGate from "@/components/BiometricGate"
 
 export default function DashboardLayout() {
   const dispatch = useAppDispatch()
@@ -28,50 +29,53 @@ export default function DashboardLayout() {
   }
 
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: theme.brand,
-        tabBarInactiveTintColor: theme.muted,
-        tabBarStyle: { backgroundColor: theme.card, borderTopWidth: 0 },
-      }}
-    >
-      <Tabs.Screen
-        name="home"
-        options={{
-          title: "Home",
-          tabBarIcon: ({ color, size }) => (
-            <MaterialIcons name="home" size={size} color={color} />
-          ),
+    <>
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          tabBarActiveTintColor: theme.brand,
+          tabBarInactiveTintColor: theme.muted,
+          tabBarStyle: { backgroundColor: theme.card, borderTopWidth: 0 },
         }}
-      />
-      <Tabs.Screen
-        name="customers"
-        options={{
-          title: "Customers",
-          tabBarIcon: ({ color, size }) => (
-            <MaterialIcons name="people" size={size} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="activity"
-        options={{
-          title: "Activity",
-          tabBarIcon: ({ color, size }) => (
-            <MaterialIcons name="receipt-long" size={size} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: "Profile",
-          tabBarIcon: ({ color, size }) => (
-            <MaterialIcons name="person" size={size} color={color} />
-          ),
-        }}
-      />
-    </Tabs>
+      >
+        <Tabs.Screen
+          name="home"
+          options={{
+            title: "Home",
+            tabBarIcon: ({ color, size }) => (
+              <MaterialIcons name="home" size={size} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="customers"
+          options={{
+            title: "Customers",
+            tabBarIcon: ({ color, size }) => (
+              <MaterialIcons name="people" size={size} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="activity"
+          options={{
+            title: "Activity",
+            tabBarIcon: ({ color, size }) => (
+              <MaterialIcons name="receipt-long" size={size} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="profile"
+          options={{
+            title: "Profile",
+            tabBarIcon: ({ color, size }) => (
+              <MaterialIcons name="person" size={size} color={color} />
+            ),
+          }}
+        />
+      </Tabs>
+      <BiometricGate />
+    </>
   )
 }

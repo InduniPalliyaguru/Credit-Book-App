@@ -1,0 +1,75 @@
+import { useCallback, useEffect, useRef, useState } from "react"
+import { AppState, StyleSheet, Text, View } from "react-native"
+import * as LocalAuthentication from "expo-local-authentication"
+import MaterialIcons from "@react-native-vector-icons/material-icons"
+import AppButton from "@/components/AppButton"
+import { useAppDispatch, useAppSelector } from "@/store/hooks"
+import { logoutThunk } from "@/store/authSlice"
+
+const LOCK_AFTER_MS = 60 * 1000
+
+export default function BiometricGate() {
+  const dispatch = useAppDispatch()
+  const { biometricEnabled, loaded } = useAppSelector((state) => state.settings)
+  const [locked, setLocked] = useState(false)
+  const backgroundAt = useRef(0)
+
+  useEffect(() => {
+    if (loaded && biometricEnabled) setLocked(true)
+  }, [loaded])
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "background") {
+        backgroundAt.current = Date.now()
+      } else if (state === "active") {
+        const away = backgroundAt.current
+          ? Date.now() - backgroundAt.current
+          : 0
+        backgroundAt.current = 0
+        if (biometricEnabled && away > LOCK_AFTER_MS) setLocked(true)
+      }
+    })
+    return () => subscription.remove()
+  }, [biometricEnabled])
+
+  const unlock = useCallback(async () => {
+    const result = await LocalAuthentication.authenticateAsync({
+      promptMessage: "Unlock Credit Book",
+    })
+    if (result.success) setLocked(false)
+  }, [])
+
+  useEffect(() => {
+    if (locked) unlock()
+  }, [locked, unlock])
+
+  if (!locked) return null
+
+  return (
+    <View
+      style={StyleSheet.absoluteFill}
+      className="z-50 items-center justify-center bg-cream px-8 dark:bg-night"
+    >
+      <View className="h-28 w-28 items-center justify-center rounded-full bg-sand dark:bg-night-card">
+        <MaterialIcons name="lock-outline" size={52} color="#C67C4E" />
+      </View>
+      <Text className="mt-6 text-2xl font-extrabold text-ink dark:text-night-ink">
+        Credit Book is locked
+      </Text>
+      <Text className="mb-8 mt-2 text-center text-sm leading-6 text-muted dark:text-night-muted">
+        Use your fingerprint or screen lock to continue.
+      </Text>
+
+      <View className="w-full">
+        <AppButton title="Unlock" onPress={unlock} />
+      </View>
+      <Text
+        onPress={() => dispatch(logoutThunk())}
+        className="mt-6 text-sm font-bold text-brand dark:text-brand-night"
+      >
+        Log out instead
+      </Text>
+    </View>
+  )
+}

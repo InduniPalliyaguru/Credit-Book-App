@@ -4,10 +4,13 @@ import { DEFAULT_CREDIT_LIMIT } from "@/constants/config"
 import { logoutThunk } from "./authSlice"
 import { AppSettings } from "@/types"
 
-const initialState: AppSettings = {
+type SettingsState = AppSettings & { loaded: boolean }
+
+const initialState: SettingsState = {
   defaultCreditLimit: DEFAULT_CREDIT_LIMIT,
   remindersEnabled: true,
   biometricEnabled: false,
+  loaded: false,
 }
 
 export const loadSettingsThunk = createAsyncThunk<Partial<AppSettings>, string>(
@@ -31,6 +34,10 @@ const settingsSlice = createSlice({
     builder
       .addCase(loadSettingsThunk.fulfilled, (state, action) => {
         Object.assign(state, action.payload)
+        state.loaded = true
+      })
+      .addCase(loadSettingsThunk.rejected, (state) => {
+        state.loaded = true
       })
       .addCase(updateSettingsThunk.fulfilled, (state, action) => {
         Object.assign(state, action.payload)
