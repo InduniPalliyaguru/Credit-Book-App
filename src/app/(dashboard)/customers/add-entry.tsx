@@ -13,8 +13,20 @@ import {
 import { formatMoney, getLimit } from "@/utils/credit"
 import { useEffect } from "react"
 import { useDefaultLimit } from "@/hooks/useDefaultLimit"
+import {
+  requestNotificationPermission,
+  scheduleCollectionReminder,
+} from "@/service/notification.service"
 
 const QUICK_AMOUNTS = [500, 1000, 2000, 5000]
+
+const REMINDERS = [
+  { label: "No reminder", minutes: 0 },
+  { label: "1 min (test)", minutes: 1 },
+  { label: "3 days", minutes: 3 * 24 * 60 },
+  { label: "1 week", minutes: 7 * 24 * 60 },
+  { label: "2 weeks", minutes: 14 * 24 * 60 },
+]
 
 export default function AddEntry() {
   const params = useLocalSearchParams<{ customerId?: string; type?: string }>()
@@ -23,6 +35,10 @@ export default function AddEntry() {
   const customers = useAppSelector((state) => state.customers.items)
   const { loading, error } = useAppSelector((state) => state.transactions)
   const defaultLimit = useDefaultLimit()
+  const remindersEnabled = useAppSelector(
+    (state) => state.settings.remindersEnabled,
+  )
+  const [remindMinutes, setRemindMinutes] = useState(0)
 
   const [type, setType] = useState<"credit" | "payment">(
     params.type === "payment" ? "payment" : "credit",
@@ -73,7 +89,23 @@ export default function AddEntry() {
         },
       }),
     )
-    if (addTransactionThunk.fulfilled.match(result)) router.back()
+
+    if (addTransactionThunk.fulfilled.match(result)) {
+      if (type === "credit" && remindMinutes > 0 && remindersEnabled) {
+        try {
+          const allowed = await requestNotificationPermission()
+          if (allowed) {
+            await scheduleCollectionReminder({
+              customerId: customer.id,
+              customerName: customer.name,
+              balance: newBalance,
+              minutes: remindMinutes,
+            })
+          }
+        } catch {}
+      }
+      router.back()
+    }
   }
 
   const handleSave = () => {
@@ -201,6 +233,37 @@ export default function AddEntry() {
           onChangeText={setNote}
         />
       </View>
+
+      {type === "credit" && remindersEnabled ? (
+        <View className="mt-5">
+          <Text className="mb-2 text-base font-bold text-ink dark:text-night-ink">
+            Remind me
+          </Text>
+          <View className="flex-row flex-wrap gap-2">
+            {REMINDERS.map((r) => (
+              <Pressable
+                key={r.minutes}
+                onPress={() => setRemindMinutes(r.minutes)}
+                className={`rounded-xl px-3 py-2 ${
+                  remindMinutes === r.minutes
+                    ? "bg-brand dark:bg-brand-night"
+                    : "bg-sand dark:bg-night-surface"
+                }`}
+              >
+                <Text
+                  className={`text-xs font-semibold ${
+                    remindMinutes === r.minutes
+                      ? "text-white dark:text-night"
+                      : "text-ink dark:text-night-ink"
+                  }`}
+                >
+                  {r.label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      ) : null}
 
       {exceeds && customer ? (
         <View className="mt-4 rounded-2xl bg-warn/15 p-4 dark:bg-warn-night/15">
