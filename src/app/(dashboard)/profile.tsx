@@ -20,6 +20,8 @@ import { logoutThunk } from "@/store/authSlice"
 import { updateSettingsThunk } from "@/store/settingsSlice"
 import { AppSettings } from "@/types"
 import { formatMoney } from "@/utils/credit"
+import * as LocalAuthentication from "expo-local-authentication"
+import { requestNotificationPermission } from "@/service/notification.service"
 
 type IconName = ComponentProps<typeof MaterialIcons>["name"]
 
@@ -79,6 +81,39 @@ export default function Profile() {
     }
     update({ defaultCreditLimit: value })
     setLimitOpen(false)
+  }
+
+  const handleReminders = async (value: boolean) => {
+    if (value) {
+      const allowed = await requestNotificationPermission()
+      if (!allowed) {
+        Alert.alert(
+          "Notifications are off",
+          "Please allow notifications in your phone settings to get payment reminders.",
+        )
+        return
+      }
+    }
+    update({ remindersEnabled: value })
+  }
+
+  const handleBiometric = async (value: boolean) => {
+    if (value) {
+      const hasHardware = await LocalAuthentication.hasHardwareAsync()
+      const enrolled = await LocalAuthentication.isEnrolledAsync()
+      if (!hasHardware || !enrolled) {
+        Alert.alert(
+          "Biometrics unavailable",
+          "Set up a fingerprint or screen lock in your phone settings first.",
+        )
+        return
+      }
+      const result = await LocalAuthentication.authenticateAsync({
+        promptMessage: "Confirm to turn on app lock",
+      })
+      if (!result.success) return
+    }
+    update({ biometricEnabled: value })
   }
 
   const trackColor = { false: `${theme.muted}55`, true: theme.brand }
@@ -159,7 +194,7 @@ export default function Profile() {
           <SettingRow icon="notifications-none" label="Payment reminders">
             <Switch
               value={settings.remindersEnabled}
-              onValueChange={(value) => update({ remindersEnabled: value })}
+              onValueChange={handleReminders}
               trackColor={trackColor}
               thumbColor="#fff"
             />
@@ -168,7 +203,7 @@ export default function Profile() {
           <SettingRow icon="fingerprint" label="Biometric lock">
             <Switch
               value={settings.biometricEnabled}
-              onValueChange={(value) => update({ biometricEnabled: value })}
+              onValueChange={handleBiometric}
               trackColor={trackColor}
               thumbColor="#fff"
             />
