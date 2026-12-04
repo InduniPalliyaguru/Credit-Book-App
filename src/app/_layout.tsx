@@ -1,13 +1,15 @@
 import "../global.css"
 import { useEffect } from "react"
-import { Stack } from "expo-router"
+import { router, Stack } from "expo-router"
 import { StatusBar } from "expo-status-bar"
+import * as Notifications from "expo-notifications"
 import { Provider } from "react-redux"
 import { onAuthStateChanged } from "firebase/auth"
 import { store } from "@/store"
 import { setUser } from "@/store/authSlice"
 import { auth } from "@/service/firebase"
 import { toAuthUser } from "@/service/auth.service"
+import { initNotifications } from "@/service/notification.service"
 import { ThemeProvider } from "@/context/ThemeContext"
 
 export default function RootLayout() {
@@ -16,6 +18,24 @@ export default function RootLayout() {
       store.dispatch(setUser(firebaseUser ? toAuthUser(firebaseUser) : null))
     })
     return unsubscribe
+  }, [])
+
+  useEffect(() => {
+    initNotifications()
+
+    const subscription = Notifications.addNotificationResponseReceivedListener(
+      (response) => {
+        const customerId =
+          response.notification.request.content.data?.customerId
+        if (typeof customerId === "string") {
+          router.push({
+            pathname: "/customers/[id]",
+            params: { id: customerId },
+          })
+        }
+      },
+    )
+    return () => subscription.remove()
   }, [])
 
   return (
