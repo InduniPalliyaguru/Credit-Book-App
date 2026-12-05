@@ -29,6 +29,7 @@ export default function CustomerDetail() {
   const theme = colors[colorScheme === "dark" ? "dark" : "light"]
   const defaultLimit = useDefaultLimit()
   const shopName = useAppSelector((state) => state.auth.user?.displayName)
+  const smsLanguage = useAppSelector((state) => state.settings.smsLanguage)
 
   const customer = useAppSelector((state) =>
     state.customers.items.find((c) => c.id === id),
@@ -77,6 +78,7 @@ export default function CustomerDetail() {
         customer.name,
         shopName ?? "our shop",
         customer.balance,
+        smsLanguage,
       ),
     )
   }

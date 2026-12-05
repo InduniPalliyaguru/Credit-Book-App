@@ -10,6 +10,7 @@ const initialState: SettingsState = {
   defaultCreditLimit: DEFAULT_CREDIT_LIMIT,
   remindersEnabled: true,
   biometricEnabled: false,
+  smsLanguage: "si",
   loaded: false,
 }
 

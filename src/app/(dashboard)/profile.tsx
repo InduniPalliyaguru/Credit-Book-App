@@ -180,6 +180,32 @@ export default function Profile() {
             </View>
           </SettingRow>
 
+          <SettingRow icon="sms" label="Reminder SMS language">
+            <View className="flex-row rounded-xl bg-sand p-1 dark:bg-night-surface">
+              {(["en", "si"] as const).map((code) => (
+                <Pressable
+                  key={code}
+                  onPress={() => update({ smsLanguage: code })}
+                  className={`rounded-lg px-3 py-1.5 ${
+                    settings.smsLanguage === code
+                      ? "bg-brand dark:bg-brand-night"
+                      : ""
+                  }`}
+                >
+                  <Text
+                    className={`text-xs font-bold ${
+                      settings.smsLanguage === code
+                        ? "text-white dark:text-night"
+                        : "text-muted dark:text-night-muted"
+                    }`}
+                  >
+                    {code === "en" ? "EN" : "සිං"}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          </SettingRow>
+
           <SettingRow
             icon="account-balance-wallet"
             label="Default credit limit"

@@ -53,5 +53,13 @@ export const buildReminderMessage = (
   customerName: string,
   shopName: string,
   balance: number,
-) =>
-  `Hello ${customerName.split(" ")[0]}, this is a friendly reminder from ${shopName}: your outstanding balance is ${formatMoney(balance)}. Thank you!`
+  language: "en" | "si" = "en",
+) => {
+  const firstName = customerName.split(" ")[0]
+
+  if (language === "si") {
+    return `ආයුබෝවන්🙏 ${firstName}, ${shopName} වෙතින් මතක් කිරීමක්. ඔබගේ හිඟ මුදල ${formatMoney(balance)} ක් වේ. ස්තූතියි!`
+  }
+
+  return `Hello👋 ${firstName}, this is a friendly reminder from ${shopName}: your outstanding balance is ${formatMoney(balance)}. Thank you!`
+}
