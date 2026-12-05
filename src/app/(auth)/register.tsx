@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { Text, View } from "react-native"
 import { router } from "expo-router"
-import Screen from "@/components/Screen"
+import AuthLayout from "@/components/AuthLayout"
 import AppInput from "@/components/AppInput"
 import AppButton from "@/components/AppButton"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
@@ -46,17 +46,23 @@ export default function Register() {
   const message = formError || error
 
   return (
-    <Screen back>
-      <View className="mt-8">
-        <Text className="text-3xl font-extrabold text-ink dark:text-night-ink">
-          Create your account
+    <AuthLayout
+      back
+      title="Create your account"
+      subtitle="Set up your shop in under a minute."
+      footer={
+        <Text className="text-center text-sm text-muted dark:text-night-muted">
+          Already registered?{" "}
+          <Text
+            onPress={() => router.back()}
+            className="font-bold text-brand dark:text-brand-night"
+          >
+            Log in
+          </Text>
         </Text>
-        <Text className="mt-2 text-sm text-muted dark:text-night-muted">
-          Set up your shop in under a minute.
-        </Text>
-      </View>
-
-      <View className="mt-8 gap-3">
+      }
+    >
+      <View className="gap-3">
         <AppInput
           placeholder="Shop name"
           value={shopName}
@@ -90,21 +96,9 @@ export default function Register() {
         </Text>
       ) : null}
 
-      <View className="mt-6">
+      <View className="mt-5">
         <AppButton title="Sign up" onPress={handleRegister} loading={loading} />
       </View>
-
-      <View className="flex-1" />
-
-      <Text className="mt-8 text-center text-sm text-muted dark:text-night-muted">
-        Already registered?{" "}
-        <Text
-          onPress={() => router.back()}
-          className="font-bold text-brand dark:text-brand-night"
-        >
-          Log in
-        </Text>
-      </Text>
-    </Screen>
+    </AuthLayout>
   )
 }

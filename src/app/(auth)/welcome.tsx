@@ -1,26 +1,49 @@
-import { Text, View } from "react-native"
-import { router } from "expo-router"
-import MaterialIcons from "@react-native-vector-icons/material-icons"
-import Screen from "@/components/Screen"
+import { useCallback } from "react"
+import { StyleSheet, Text, View } from "react-native"
+import { Image } from "expo-image"
+import { router, useFocusEffect } from "expo-router"
+import { setStatusBarStyle } from "expo-status-bar"
+import { SafeAreaView } from "react-native-safe-area-context"
 import AppButton from "@/components/AppButton"
 
 export default function Welcome() {
+  useFocusEffect(
+    useCallback(() => {
+      setStatusBarStyle("light")
+      return () => setStatusBarStyle("auto")
+    }, []),
+  )
+
   return (
-    <Screen>
-      <View className="flex-1 items-center justify-center py-10">
-        <View className="h-56 w-56 items-center justify-center rounded-full bg-sand dark:bg-night-card">
-          <MaterialIcons name="menu-book" size={96} color="#C67C4E" />
+    <View className="flex-1 bg-[#15100D]">
+      <Image
+        source={require("../../../assets/images/welcome-bg.png")}
+        contentFit="cover"
+        contentPosition="top"
+        style={StyleSheet.absoluteFill}
+      />
+
+      <SafeAreaView style={{ flex: 1 }}>
+        <View className="flex-1 justify-end px-6 pb-8">
+          <Text className="text-center text-3xl font-extrabold text-white">
+            Your shop’s credit,{"\n"}beautifully simple.
+          </Text>
+          <Text className="mb-8 mt-3 text-center text-sm leading-6 text-[#CDBBA9]">
+            Track every customer’s credit and payments in one cozy little book.
+          </Text>
+
+          <AppButton
+            title="Get started"
+            onPress={() => router.push("/login")}
+          />
+          <Text
+            onPress={() => router.push("/login")}
+            className="mt-5 text-center text-sm font-bold text-[#E3B28A]"
+          >
+            I already have an account
+          </Text>
         </View>
-      </View>
-
-      <Text className="text-center text-3xl font-extrabold text-ink dark:text-night-ink">
-        Your shop’s credit,{"\n"}beautifully simple.
-      </Text>
-      <Text className="mb-8 mt-3 text-center text-sm leading-6 text-muted dark:text-night-muted">
-        Track every customer’s credit and payments in one cozy little book.
-      </Text>
-
-      <AppButton title="Get started" onPress={() => router.push("/login")} />
-    </Screen>
+      </SafeAreaView>
+    </View>
   )
 }

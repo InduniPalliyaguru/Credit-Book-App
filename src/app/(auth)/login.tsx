@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { Text, View } from "react-native"
 import { router } from "expo-router"
-import Screen from "@/components/Screen"
+import AuthLayout from "@/components/AuthLayout"
 import AppInput from "@/components/AppInput"
 import AppButton from "@/components/AppButton"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
@@ -30,17 +30,23 @@ export default function Login() {
   const message = formError || error
 
   return (
-    <Screen back>
-      <View className="mt-8">
-        <Text className="text-3xl font-extrabold text-ink dark:text-night-ink">
-          Welcome back
+    <AuthLayout
+      back
+      title="Welcome back"
+      subtitle="Sign in to manage your shop’s credit book."
+      footer={
+        <Text className="text-center text-sm text-muted dark:text-night-muted">
+          New here?{" "}
+          <Text
+            onPress={() => router.push("/register")}
+            className="font-bold text-brand dark:text-brand-night"
+          >
+            Create an account
+          </Text>
         </Text>
-        <Text className="mt-2 text-sm text-muted dark:text-night-muted">
-          Sign in to manage your shop’s credit book.
-        </Text>
-      </View>
-
-      <View className="mt-8 gap-3">
+      }
+    >
+      <View className="gap-3">
         <AppInput
           placeholder="Email address"
           value={email}
@@ -68,21 +74,9 @@ export default function Login() {
         </Text>
       ) : null}
 
-      <View className="mt-6">
+      <View className="mt-5">
         <AppButton title="Log in" onPress={handleLogin} loading={loading} />
       </View>
-
-      <View className="flex-1" />
-
-      <Text className="mt-8 text-center text-sm text-muted dark:text-night-muted">
-        New here?{" "}
-        <Text
-          onPress={() => router.push("/register")}
-          className="font-bold text-brand dark:text-brand-night"
-        >
-          Create an account
-        </Text>
-      </Text>
-    </Screen>
+    </AuthLayout>
   )
 }
