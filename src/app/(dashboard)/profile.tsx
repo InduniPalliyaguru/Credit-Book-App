@@ -1,7 +1,9 @@
 import { ComponentProps, ReactNode, useState } from "react"
 import {
   Alert,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   Switch,
@@ -256,7 +258,10 @@ export default function Profile() {
         animationType="fade"
         onRequestClose={() => setLimitOpen(false)}
       >
-        <View className="flex-1 justify-center bg-black/50 px-6">
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          className="flex-1 justify-center bg-black/50 px-6"
+        >
           <View className="rounded-3xl bg-white p-5 dark:bg-night-card">
             <Text className="text-lg font-extrabold text-ink dark:text-night-ink">
               Default credit limit
@@ -284,7 +289,7 @@ export default function Profile() {
               </View>
             </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   )

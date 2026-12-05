@@ -15,6 +15,8 @@ import { formatMoney, getStatus } from "@/utils/credit"
 import { getTodayTotals, getWeeklyCredit } from "@/utils/stats"
 import { useDefaultLimit } from "@/hooks/useDefaultLimit"
 import { useTheme } from "@/hooks/useTheme"
+import { LinearGradient } from "expo-linear-gradient"
+import Animated, { FadeInDown } from "react-native-reanimated"
 
 const getGreeting = () => {
   const hour = new Date().getHours()
@@ -112,30 +114,43 @@ export default function Home() {
         </View>
       </View>
 
-      <View className="-mt-14 mx-5 rounded-3xl bg-[#8F4F27] p-5">
-        <Text className="text-sm text-white/80">Total outstanding</Text>
-        <Text className="mt-1 text-3xl font-extrabold text-white">
-          {formatMoney(total)}
-        </Text>
-        <Text className="mt-1 text-xs text-white/80">
-          {customers.length} customers
-        </Text>
+      <Animated.View
+        entering={FadeInDown.duration(500)}
+        className="-mt-14 mx-5"
+      >
+        <LinearGradient
+          colors={["#B2693B", "#6E3A1B"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{ borderRadius: 24, padding: 20 }}
+        >
+          <Text className="text-sm text-white/80">Total outstanding</Text>
+          <Text className="mt-1 text-3xl font-extrabold text-white">
+            {formatMoney(total)}
+          </Text>
+          <Text className="mt-1 text-xs text-white/80">
+            {customers.length} customers
+          </Text>
 
-        <View className="mt-4 h-12 flex-row items-end gap-2">
-          {week.map((value, index) => (
-            <View
-              key={index}
-              style={{ height: Math.max(4, (value / maxDay) * 48) }}
-              className={`flex-1 rounded-md ${index === 6 ? "bg-white" : "bg-white/30"}`}
-            />
-          ))}
-        </View>
-        <Text className="mt-2 text-xs text-white/80">
-          Credit given, last 7 days
-        </Text>
-      </View>
+          <View className="mt-4 h-12 flex-row items-end gap-2">
+            {week.map((value, index) => (
+              <View
+                key={index}
+                style={{ height: Math.max(4, (value / maxDay) * 48) }}
+                className={`flex-1 rounded-md ${index === 6 ? "bg-white" : "bg-white/30"}`}
+              />
+            ))}
+          </View>
+          <Text className="mt-2 text-xs text-white/80">
+            Credit given, last 7 days
+          </Text>
+        </LinearGradient>
+      </Animated.View>
 
-      <View className="mx-5 mt-4 flex-row gap-3">
+      <Animated.View
+        entering={FadeInDown.delay(120).duration(500)}
+        className="mx-5 mt-4 flex-row gap-3"
+      >
         <View className="flex-1">
           <AppButton title="+ Credit" onPress={() => openAddEntry("credit")} />
         </View>
@@ -146,9 +161,12 @@ export default function Home() {
             onPress={() => openAddEntry("payment")}
           />
         </View>
-      </View>
+      </Animated.View>
 
-      <View className="mx-5 mt-4 flex-row gap-3">
+      <Animated.View
+        entering={FadeInDown.delay(220).duration(500)}
+        className="mx-5 mt-4 flex-row gap-3"
+      >
         <View className="flex-1 rounded-2xl bg-white p-4 dark:bg-night-card">
           <Text className="text-xs text-muted dark:text-night-muted">
             Credit today
@@ -165,7 +183,7 @@ export default function Home() {
             {formatMoney(today.payment)}
           </Text>
         </View>
-      </View>
+      </Animated.View>
 
       {overCount > 0 ? (
         <Pressable

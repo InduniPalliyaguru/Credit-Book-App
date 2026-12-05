@@ -18,6 +18,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import { fetchCustomers } from "@/store/customerSlice"
 import { CreditStatus, getStatus } from "@/utils/credit"
 import { useDefaultLimit } from "@/hooks/useDefaultLimit"
+import Animated, { FadeInDown } from "react-native-reanimated"
 
 const FILTERS: { key: "all" | CreditStatus; label: string }[] = [
   { key: "all", label: "All" },
@@ -130,12 +131,18 @@ export default function Customers() {
           <FlatList
             data={data}
             keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <CustomerRow
-                customer={item}
-                onPress={openCustomer}
-                defaultLimit={defaultLimit}
-              />
+            renderItem={({ item, index }) => (
+              <Animated.View
+                entering={FadeInDown.delay(Math.min(index, 8) * 50).duration(
+                  350,
+                )}
+              >
+                <CustomerRow
+                  customer={item}
+                  onPress={openCustomer}
+                  defaultLimit={defaultLimit}
+                />
+              </Animated.View>
             )}
             contentContainerClassName="gap-2 px-5 pb-28 pt-2"
             refreshControl={
