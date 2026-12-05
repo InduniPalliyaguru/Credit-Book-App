@@ -3,6 +3,7 @@ import * as Notifications from "expo-notifications"
 import { formatMoney } from "@/utils/credit"
 
 const CHANNEL_ID = "reminders"
+let channelReady = false
 
 export const initNotifications = async () => {
   Notifications.setNotificationHandler({
@@ -14,20 +15,31 @@ export const initNotifications = async () => {
     }),
   })
 
-  if (Platform.OS === "android") {
+  if (Platform.OS !== "android") return
+
+  try {
     await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
       name: "Payment reminders",
       importance: Notifications.AndroidImportance.HIGH,
+      vibrationPattern: [0, 250, 250, 250],
+      lightColor: "#A85F32",
     })
+    channelReady = true
+  } catch (error) {
+    console.log("Notification channel setup skipped:", error)
   }
 }
 
 export const requestNotificationPermission = async (): Promise<boolean> => {
-  const current = await Notifications.getPermissionsAsync()
-  if (current.granted) return true
+  try {
+    const current = await Notifications.getPermissionsAsync()
+    if (current.granted) return true
 
-  const asked = await Notifications.requestPermissionsAsync()
-  return asked.granted
+    const asked = await Notifications.requestPermissionsAsync()
+    return asked.granted
+  } catch {
+    return false
+  }
 }
 
 type ReminderInput = {
@@ -54,7 +66,7 @@ export const scheduleCollectionReminder = async ({
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DATE,
       date,
-      channelId: CHANNEL_ID,
+      ...(channelReady ? { channelId: CHANNEL_ID } : {}),
     },
   })
 }
