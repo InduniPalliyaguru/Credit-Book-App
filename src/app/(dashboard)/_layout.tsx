@@ -6,7 +6,6 @@ import { colors } from "@/constants/colors"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import { fetchCustomers } from "@/store/customerSlice"
 import { fetchTransactions } from "@/store/transactionSlice"
-import { loadSettingsThunk } from "@/store/settingsSlice"
 import BiometricGate from "@/components/BiometricGate"
 
 export default function DashboardLayout() {
@@ -20,7 +19,6 @@ export default function DashboardLayout() {
     if (uid) {
       dispatch(fetchCustomers(uid))
       dispatch(fetchTransactions(uid))
-      dispatch(loadSettingsThunk(uid))
     }
   }, [uid, dispatch])
 

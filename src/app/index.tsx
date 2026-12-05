@@ -1,17 +1,19 @@
-import { ActivityIndicator, View } from "react-native"
+import { useEffect } from "react"
 import { Redirect } from "expo-router"
+import * as SplashScreen from "expo-splash-screen"
 import { useAppSelector } from "@/store/hooks"
 
 export default function Index() {
   const { user, initializing } = useAppSelector((state) => state.auth)
+  const settingsLoaded = useAppSelector((state) => state.settings.loaded)
 
-  if (initializing) {
-    return (
-      <View className="flex-1 items-center justify-center bg-cream dark:bg-night">
-        <ActivityIndicator size="large" color="#A85F32" />
-      </View>
-    )
-  }
+  const ready = !initializing && (!user || settingsLoaded)
+
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync()
+  }, [ready])
+
+  if (!ready) return null
 
   return <Redirect href={user ? "/home" : "/welcome"} />
 }
