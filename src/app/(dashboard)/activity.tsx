@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react"
-import { FlatList, Pressable, RefreshControl, Text, View } from "react-native"
+import { FlatList, Pressable, RefreshControl, View } from "react-native"
+import Text from "@/components/AppText"
 import { router } from "expo-router"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { useColorScheme } from "nativewind"

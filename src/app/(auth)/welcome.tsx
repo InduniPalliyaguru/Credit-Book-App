@@ -1,5 +1,6 @@
 import { useCallback } from "react"
-import { StyleSheet, Text, View } from "react-native"
+import { StyleSheet, View } from "react-native"
+import Text from "@/components/AppText"
 import { Image } from "expo-image"
 import { router, useFocusEffect } from "expo-router"
 import { setStatusBarStyle } from "expo-status-bar"

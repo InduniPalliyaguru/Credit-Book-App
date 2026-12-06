@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react"
-import { Alert, Pressable, ScrollView, Text, View } from "react-native"
+import { Alert, Pressable, ScrollView, View } from "react-native"
+import Text from "@/components/AppText"
 import { router, useLocalSearchParams } from "expo-router"
 import Avatar from "@/components/Avatar"
 import AppButton from "@/components/AppButton"

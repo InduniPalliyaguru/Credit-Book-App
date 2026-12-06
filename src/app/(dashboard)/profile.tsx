@@ -1,15 +1,6 @@
 import { ComponentProps, ReactNode, useState } from "react"
-import {
-  Alert,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  Switch,
-  Text,
-  View,
-} from "react-native"
+import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Switch, View } from "react-native"
+import Text from "@/components/AppText"
 import { SafeAreaView } from "react-native-safe-area-context"
 import * as LocalAuthentication from "expo-local-authentication"
 import MaterialIcons from "@react-native-vector-icons/material-icons"

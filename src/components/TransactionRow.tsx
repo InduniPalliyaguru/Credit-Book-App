@@ -1,5 +1,6 @@
 import { memo } from "react"
-import { Pressable, Text, View } from "react-native"
+import { Pressable, View } from "react-native"
+import Text from "@/components/AppText"
 import MaterialIcons from "@react-native-vector-icons/material-icons"
 import { useColorScheme } from "nativewind"
 import { colors } from "@/constants/colors"

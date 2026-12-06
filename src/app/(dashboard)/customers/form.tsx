@@ -1,5 +1,6 @@
 import { ReactNode, useEffect, useState } from "react"
-import { Alert, Text, View, Pressable } from "react-native"
+import { Alert, View, Pressable } from "react-native"
+import Text from "@/components/AppText"
 import { router, useLocalSearchParams } from "expo-router"
 import Screen from "@/components/Screen"
 import AppInput from "@/components/AppInput"

@@ -1,12 +1,6 @@
 import { useCallback, useMemo, useState, useEffect } from "react"
-import {
-  ActivityIndicator,
-  FlatList,
-  Pressable,
-  RefreshControl,
-  Text,
-  View,
-} from "react-native"
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, View } from "react-native"
+import Text from "@/components/AppText"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { router, useLocalSearchParams } from "expo-router"
 import MaterialIcons from "@react-native-vector-icons/material-icons"

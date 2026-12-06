@@ -39,7 +39,8 @@
           "icon": "./assets/images/notification-icon.png",
           "color": "#A85F32"
         }
-      ]
+      ],
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true,

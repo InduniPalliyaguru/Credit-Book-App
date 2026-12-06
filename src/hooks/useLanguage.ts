@@ -1,14 +1,16 @@
 import { useCallback, useMemo } from "react"
 import { useTranslation } from "react-i18next"
 import AsyncStorage from "@react-native-async-storage/async-storage"
-import { Language, STORAGE_KEY, TranslationKey } from "@/i18n"
+import { Language, LANGUAGES, STORAGE_KEY, TranslationKey } from "@/i18n"
 
 type Params = Record<string, string | number>
 
 export const useLanguage = () => {
   const { t, i18n } = useTranslation()
 
-  const lang = (["en", "si", "ta"].includes(i18n.language) ? i18n.language : "en") as Language
+  const lang: Language = LANGUAGES.includes(i18n.language as Language)
+    ? (i18n.language as Language)
+    : "en"
 
   const setLang = useCallback(
     (next: Language) => {
@@ -19,8 +21,7 @@ export const useLanguage = () => {
   )
 
   const translate = useCallback(
-    (key: TranslationKey, params?: Params) =>
-      t(key as any, params as any) as string,
+    (key: TranslationKey, params?: Params) => t(key, params) as string,
     [t],
   )
 

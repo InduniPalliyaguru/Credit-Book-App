@@ -1,12 +1,6 @@
 import { ComponentProps, ReactNode, useCallback } from "react"
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from "react-native"
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native"
+import Text from "@/components/AppText"
 import { router, useFocusEffect } from "expo-router"
 import { setStatusBarStyle } from "expo-status-bar"
 import { useSafeAreaInsets } from "react-native-safe-area-context"

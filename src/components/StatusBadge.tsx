@@ -1,4 +1,5 @@
-import { Text, View } from "react-native"
+import { View } from "react-native"
+import Text from "@/components/AppText"
 import { CreditStatus, STATUS_LABEL } from "@/utils/credit"
 
 const TONE = {

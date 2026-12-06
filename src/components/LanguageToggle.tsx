@@ -1,11 +1,12 @@
-import { Pressable, Text, View } from "react-native"
+import { Pressable, View } from "react-native"
+import Text from "@/components/AppText"
 import { useLanguage } from "@/hooks/useLanguage"
 import { Language } from "@/i18n"
 
 const OPTIONS: { code: Language; label: string }[] = [
   { code: "en", label: "EN" },
   { code: "si", label: "සිං" },
-  { code: "ta", label: "தமிழ்" }
+  { code: "ta", label: "தமிழ்" },
 ]
 
 export default function LanguageToggle({

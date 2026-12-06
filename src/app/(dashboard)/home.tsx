@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react"
-import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native"
+import { Pressable, RefreshControl, ScrollView, View } from "react-native"
+import Text from "@/components/AppText"
 import { router } from "expo-router"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import MaterialIcons from "@react-native-vector-icons/material-icons"

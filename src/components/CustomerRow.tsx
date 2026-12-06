@@ -1,5 +1,6 @@
 import { memo } from "react"
-import { Pressable, Text, View } from "react-native"
+import { Pressable, View } from "react-native"
+import Text from "@/components/AppText"
 import Avatar from "@/components/Avatar"
 import StatusBadge from "@/components/StatusBadge"
 import { Customer } from "@/types"

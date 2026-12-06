@@ -7,6 +7,7 @@ import ta from "./locales/ta.json"
 export type TranslationKey = keyof typeof en
 export type Language = "en" | "si" | "ta"
 
+export const LANGUAGES: Language[] = ["en", "si", "ta"]
 export const STORAGE_KEY = "app-language"
 
 const siStrict: Record<TranslationKey, string> = si

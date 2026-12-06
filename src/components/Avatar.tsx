@@ -1,4 +1,5 @@
-import { Text, View } from "react-native"
+import { View } from "react-native"
+import Text from "@/components/AppText"
 import { Image } from "expo-image"
 
 const PALETTES = [

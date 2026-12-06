@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { AppState, StyleSheet, Text, View } from "react-native"
+import { AppState, StyleSheet, View } from "react-native"
 import * as LocalAuthentication from "expo-local-authentication"
 import MaterialIcons from "@react-native-vector-icons/material-icons"
 import AppButton from "@/components/AppButton"
+import Text from "@/components/AppText"
 import { useLanguage } from "@/hooks/useLanguage"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import { logoutThunk } from "@/store/authSlice"
@@ -19,6 +20,10 @@ export default function BiometricGate() {
   useEffect(() => {
     if (loaded && biometricEnabled) setLocked(true)
   }, [loaded])
+
+  useEffect(() => {
+    if (!biometricEnabled) setLocked(false)
+  }, [biometricEnabled])
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (state) => {
@@ -59,7 +64,7 @@ export default function BiometricGate() {
       <Text className="mt-6 text-center text-2xl font-extrabold text-ink dark:text-night-ink">
         {t("lock.title")}
       </Text>
-      <Text className="mb-8 mt-2 text-center text-sm leading-6 text-muted dark:text-night-muted">
+      <Text className="mb-8 mt-2 text-center text-sm text-muted dark:text-night-muted">
         {t("lock.subtitle")}
       </Text>
 

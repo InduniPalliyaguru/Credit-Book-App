@@ -2,6 +2,8 @@ import "../global.css"
 import { useEffect } from "react"
 import { router, Stack } from "expo-router"
 import { StatusBar } from "expo-status-bar"
+import { View } from "react-native"
+import { useFonts } from "expo-font"
 import * as Notifications from "expo-notifications"
 import * as SplashScreen from "expo-splash-screen"
 import { Provider } from "react-redux"
@@ -14,10 +16,14 @@ import { toAuthUser } from "@/service/auth.service"
 import { initNotifications } from "@/service/notification.service"
 import { ThemeProvider } from "@/context/ThemeContext"
 import { LanguageProvider } from "@/context/LanguageContext"
+import BiometricGate from "@/components/BiometricGate"
+import { fontAssets } from "@/constants/fonts"
 
 SplashScreen.preventAutoHideAsync()
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts(fontAssets)
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       if (firebaseUser) {
@@ -37,7 +43,7 @@ export default function RootLayout() {
           response.notification.request.content.data?.customerId
         if (typeof customerId === "string") {
           router.push({
-            pathname: "/customers/[id]",
+            pathname: "/customer/[id]",
             params: { id: customerId },
           })
         }
@@ -46,12 +52,17 @@ export default function RootLayout() {
     return () => subscription.remove()
   }, [])
 
+  if (!fontsLoaded && !fontError) return null
+
   return (
     <Provider store={store}>
       <ThemeProvider>
         <LanguageProvider>
-          <StatusBar style="auto" />
-          <Stack screenOptions={{ headerShown: false }} />
+          <View style={{ flex: 1 }}>
+            <StatusBar style="auto" />
+            <Stack screenOptions={{ headerShown: false }} />
+            <BiometricGate />
+          </View>
         </LanguageProvider>
       </ThemeProvider>
     </Provider>

@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from "react"
-import { Alert, FlatList, Linking, Pressable, Text, View } from "react-native"
+import { Alert, FlatList, Linking, Pressable, View } from "react-native"
+import Text from "@/components/AppText"
 import { router, useLocalSearchParams } from "expo-router"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import MaterialIcons from "@react-native-vector-icons/material-icons"

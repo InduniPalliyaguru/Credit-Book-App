@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useState } from "react"
 import AsyncStorage from "@react-native-async-storage/async-storage"
-import i18n, { STORAGE_KEY } from "@/i18n"
+import i18n, { Language, LANGUAGES, STORAGE_KEY } from "@/i18n"
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [loaded, setLoaded] = useState(false)
@@ -8,7 +8,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY)
       .then(async (saved) => {
-        if (saved === "en" || saved === "si" || saved === "ta") {
+        if (saved && LANGUAGES.includes(saved as Language)) {
           await i18n.changeLanguage(saved)
         }
       })
