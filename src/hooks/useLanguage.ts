@@ -21,7 +21,8 @@ export const useLanguage = () => {
   )
 
   const translate = useCallback(
-    (key: TranslationKey, params?: Params) => t(key, params) as string,
+    (key: TranslationKey, params?: Params) =>
+      t(key as any, params as any) as string,
     [t],
   )
 

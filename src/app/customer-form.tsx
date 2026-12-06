@@ -138,7 +138,7 @@ export default function CustomerForm() {
             )
             if (deleteCustomerThunk.fulfilled.match(result)) {
               dispatch(removeTransactionsOfCustomer(customer.id))
-              router.dismissTo("/customers")
+              router.dismissAll()
             }
           },
         },
