@@ -11,19 +11,21 @@ import {
   View,
 } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
+import * as LocalAuthentication from "expo-local-authentication"
 import MaterialIcons from "@react-native-vector-icons/material-icons"
 import AppButton from "@/components/AppButton"
 import AppInput from "@/components/AppInput"
 import Avatar from "@/components/Avatar"
+import LanguageToggle from "@/components/LanguageToggle"
 import { colors } from "@/constants/colors"
+import { useLanguage } from "@/hooks/useLanguage"
 import { useTheme } from "@/hooks/useTheme"
+import { requestNotificationPermission } from "@/service/notification.service"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import { logoutThunk } from "@/store/authSlice"
 import { updateSettingsThunk } from "@/store/settingsSlice"
 import { AppSettings } from "@/types"
 import { formatMoney } from "@/utils/credit"
-import * as LocalAuthentication from "expo-local-authentication"
-import { requestNotificationPermission } from "@/service/notification.service"
 
 type IconName = ComponentProps<typeof MaterialIcons>["name"]
 
@@ -45,7 +47,7 @@ function SettingRow({ icon, label, children, onPress }: RowProps) {
       className="flex-row items-center gap-3 rounded-2xl bg-white p-4 dark:bg-night-card"
     >
       <MaterialIcons name={icon} size={22} color={theme.brand} />
-      <Text className="flex-1 text-sm font-semibold text-ink dark:text-night-ink">
+      <Text className="flex-1 text-sm font-semibold leading-5 text-ink dark:text-night-ink">
         {label}
       </Text>
       {children}
@@ -54,6 +56,7 @@ function SettingRow({ icon, label, children, onPress }: RowProps) {
 }
 
 export default function Profile() {
+  const { t } = useLanguage()
   const dispatch = useAppDispatch()
   const { isDark, toggle } = useTheme()
   const theme = colors[isDark ? "dark" : "light"]
@@ -64,7 +67,7 @@ export default function Profile() {
   const [limitText, setLimitText] = useState("")
 
   const uid = user?.uid
-  const shopName = user?.displayName ?? "Your shop"
+  const shopName = user?.displayName ?? t("profile.yourShop")
 
   const update = (patch: Partial<AppSettings>) => {
     if (uid) dispatch(updateSettingsThunk({ uid, patch }))
@@ -78,7 +81,7 @@ export default function Profile() {
   const saveLimit = () => {
     const value = Number(limitText)
     if (!Number.isFinite(value) || value <= 0) {
-      Alert.alert("Invalid limit", "Please enter a positive number.")
+      Alert.alert(t("profile.invalidLimitTitle"), t("profile.invalidLimitBody"))
       return
     }
     update({ defaultCreditLimit: value })
@@ -89,10 +92,7 @@ export default function Profile() {
     if (value) {
       const allowed = await requestNotificationPermission()
       if (!allowed) {
-        Alert.alert(
-          "Notifications are off",
-          "Please allow notifications in your phone settings to get payment reminders.",
-        )
+        Alert.alert(t("profile.notifOffTitle"), t("profile.notifOffBody"))
         return
       }
     }
@@ -104,14 +104,11 @@ export default function Profile() {
       const hasHardware = await LocalAuthentication.hasHardwareAsync()
       const enrolled = await LocalAuthentication.isEnrolledAsync()
       if (!hasHardware || !enrolled) {
-        Alert.alert(
-          "Biometrics unavailable",
-          "Set up a fingerprint or screen lock in your phone settings first.",
-        )
+        Alert.alert(t("profile.bioUnavailTitle"), t("profile.bioUnavailBody"))
         return
       }
       const result = await LocalAuthentication.authenticateAsync({
-        promptMessage: "Confirm to turn on app lock",
+        promptMessage: t("profile.bioConfirm"),
       })
       if (!result.success) return
     }
@@ -124,8 +121,8 @@ export default function Profile() {
     <View className="flex-1 bg-cream dark:bg-night">
       <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
         <ScrollView contentContainerClassName="gap-3 px-5 pb-10 pt-4">
-          <Text className="mb-1 text-2xl font-extrabold text-ink dark:text-night-ink">
-            Profile
+          <Text className="mb-1 text-2xl font-extrabold leading-9 text-ink dark:text-night-ink">
+            {t("profile.title")}
           </Text>
 
           <View className="flex-row items-center gap-4 rounded-3xl bg-white p-4 dark:bg-night-card">
@@ -147,10 +144,10 @@ export default function Profile() {
           </View>
 
           <Text className="mt-3 text-base font-bold text-ink dark:text-night-ink">
-            Preferences
+            {t("profile.preferences")}
           </Text>
 
-          <SettingRow icon="dark-mode" label="Dark mode">
+          <SettingRow icon="dark-mode" label={t("profile.darkMode")}>
             <Switch
               value={isDark}
               onValueChange={toggle}
@@ -159,32 +156,13 @@ export default function Profile() {
             />
           </SettingRow>
 
-          <SettingRow icon="language" label="Language">
-            <View className="flex-row rounded-xl bg-sand p-1 dark:bg-night-surface">
-              <View className="rounded-lg bg-brand px-3 py-1.5 dark:bg-brand-night">
-                <Text className="text-xs font-bold text-white dark:text-night">
-                  EN
-                </Text>
-              </View>
-              <Pressable
-                onPress={() =>
-                  Alert.alert(
-                    "සිංහල",
-                    "Sinhala translations will be added soon.",
-                  )
-                }
-                className="px-3 py-1.5"
-              >
-                <Text className="text-xs font-bold text-muted dark:text-night-muted">
-                  සිං
-                </Text>
-              </Pressable>
-            </View>
+          <SettingRow icon="language" label={t("profile.language")}>
+            <LanguageToggle />
           </SettingRow>
 
-          <SettingRow icon="sms" label="Reminder SMS language">
+          <SettingRow icon="sms" label={t("profile.smsLanguage")}>
             <View className="flex-row rounded-xl bg-sand p-1 dark:bg-night-surface">
-              {(["en", "si"] as const).map((code) => (
+              {(["en", "si", "ta"] as const).map((code) => (
                 <Pressable
                   key={code}
                   onPress={() => update({ smsLanguage: code })}
@@ -201,7 +179,7 @@ export default function Profile() {
                         : "text-muted dark:text-night-muted"
                     }`}
                   >
-                    {code === "en" ? "EN" : "සිං"}
+                    {code === "en" ? "EN" : code === "si" ? "සිං" : "தமிழ்"}
                   </Text>
                 </Pressable>
               ))}
@@ -210,7 +188,7 @@ export default function Profile() {
 
           <SettingRow
             icon="account-balance-wallet"
-            label="Default credit limit"
+            label={t("profile.defaultLimit")}
             onPress={openLimitEditor}
           >
             <Text className="text-sm font-bold text-brand dark:text-brand-night">
@@ -219,7 +197,7 @@ export default function Profile() {
             <MaterialIcons name="chevron-right" size={22} color={theme.muted} />
           </SettingRow>
 
-          <SettingRow icon="notifications-none" label="Payment reminders">
+          <SettingRow icon="notifications-none" label={t("profile.reminders")}>
             <Switch
               value={settings.remindersEnabled}
               onValueChange={handleReminders}
@@ -228,7 +206,7 @@ export default function Profile() {
             />
           </SettingRow>
 
-          <SettingRow icon="fingerprint" label="Biometric lock">
+          <SettingRow icon="fingerprint" label={t("profile.biometric")}>
             <Switch
               value={settings.biometricEnabled}
               onValueChange={handleBiometric}
@@ -239,7 +217,7 @@ export default function Profile() {
 
           <View className="mt-4">
             <AppButton
-              title="Log out"
+              title={t("profile.logout")}
               variant="outline"
               loading={loading}
               onPress={() => dispatch(logoutThunk())}
@@ -247,7 +225,7 @@ export default function Profile() {
           </View>
 
           <Text className="mt-2 text-center text-xs text-muted dark:text-night-muted">
-            Credit Book · v1.0.0
+            Credo · v1.0.0
           </Text>
         </ScrollView>
       </SafeAreaView>
@@ -263,15 +241,14 @@ export default function Profile() {
           className="flex-1 justify-center bg-black/50 px-6"
         >
           <View className="rounded-3xl bg-white p-5 dark:bg-night-card">
-            <Text className="text-lg font-extrabold text-ink dark:text-night-ink">
-              Default credit limit
+            <Text className="text-lg font-extrabold leading-7 text-ink dark:text-night-ink">
+              {t("profile.defaultLimit")}
             </Text>
-            <Text className="mb-4 mt-1 text-sm leading-5 text-muted dark:text-night-muted">
-              Used for customers who don’t have their own limit. A warning
-              appears when a balance goes over it.
+            <Text className="mb-4 mt-1 text-sm leading-6 text-muted dark:text-night-muted">
+              {t("profile.limitBody")}
             </Text>
             <AppInput
-              placeholder="e.g. 5000"
+              placeholder={t("profile.limitPlaceholder")}
               value={limitText}
               onChangeText={setLimitText}
               keyboardType="numeric"
@@ -279,13 +256,13 @@ export default function Profile() {
             <View className="mt-4 flex-row gap-3">
               <View className="flex-1">
                 <AppButton
-                  title="Cancel"
+                  title={t("common.cancel")}
                   variant="outline"
                   onPress={() => setLimitOpen(false)}
                 />
               </View>
               <View className="flex-1">
-                <AppButton title="Save" onPress={saveLimit} />
+                <AppButton title={t("common.save")} onPress={saveLimit} />
               </View>
             </View>
           </View>

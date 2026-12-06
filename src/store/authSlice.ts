@@ -7,7 +7,7 @@ import {
   PayloadAction,
 } from "@reduxjs/toolkit"
 import * as authService from "@/service/auth.service"
-import { getAuthErrorMessage } from "@/utils/firebaseError"
+import { getAuthErrorKey } from "@/utils/firebaseError"
 import { AuthUser } from "@/types"
 
 interface AuthState {
@@ -34,7 +34,7 @@ export const loginThunk = createAsyncThunk<
   try {
     return await authService.login(email, password)
   } catch (e) {
-    return rejectWithValue(getAuthErrorMessage(e))
+    return rejectWithValue(getAuthErrorKey(e))
   }
 })
 
@@ -48,7 +48,7 @@ export const registerThunk = createAsyncThunk<
     try {
       return await authService.register(shopName, email, password)
     } catch (e) {
-      return rejectWithValue(getAuthErrorMessage(e))
+      return rejectWithValue(getAuthErrorKey(e))
     }
   },
 )
@@ -59,7 +59,7 @@ export const logoutThunk = createAsyncThunk<void, void, ThunkConfig>(
     try {
       await authService.logout()
     } catch (e) {
-      return rejectWithValue(getAuthErrorMessage(e))
+      return rejectWithValue(getAuthErrorKey(e))
     }
   },
 )
@@ -70,7 +70,7 @@ export const resetPasswordThunk = createAsyncThunk<void, string, ThunkConfig>(
     try {
       await authService.sendResetEmail(email)
     } catch (e) {
-      return rejectWithValue(getAuthErrorMessage(e))
+      return rejectWithValue(getAuthErrorKey(e))
     }
   },
 )
@@ -112,7 +112,7 @@ const authSlice = createSlice({
         isRejected(loginThunk, registerThunk, logoutThunk, resetPasswordThunk),
         (state, action) => {
           state.loading = false
-          state.error = (action.payload as string) ?? "Something went wrong."
+          state.error = (action.payload as string) ?? "error.generic"
         },
       )
   },

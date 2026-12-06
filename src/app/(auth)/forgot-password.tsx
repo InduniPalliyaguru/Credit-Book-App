@@ -4,14 +4,17 @@ import { router } from "expo-router"
 import AuthLayout from "@/components/AuthLayout"
 import AppInput from "@/components/AppInput"
 import AppButton from "@/components/AppButton"
+import { useLanguage } from "@/hooks/useLanguage"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import { clearError, resetPasswordThunk } from "@/store/authSlice"
+import type { TranslationKey } from "@/i18n"
 
 export default function ForgotPassword() {
+  const { t } = useLanguage()
   const dispatch = useAppDispatch()
   const { loading, error } = useAppSelector((state) => state.auth)
   const [email, setEmail] = useState("")
-  const [formError, setFormError] = useState("")
+  const [formError, setFormError] = useState<TranslationKey | "">("")
 
   useEffect(() => {
     dispatch(clearError())
@@ -19,46 +22,43 @@ export default function ForgotPassword() {
 
   const handleSend = async () => {
     if (!email.trim()) {
-      setFormError("Please enter your email address.")
+      setFormError("forgot.errorEmpty")
       return
     }
     setFormError("")
     const result = await dispatch(resetPasswordThunk(email.trim()))
     if (resetPasswordThunk.fulfilled.match(result)) {
-      Alert.alert(
-        "Check your inbox",
-        "We’ve sent a password reset link to your email.",
-      )
+      Alert.alert(t("forgot.successTitle"), t("forgot.successBody"))
       router.back()
     }
   }
 
-  const message = formError || error
+  const messageKey = formError || (error as TranslationKey | null)
 
   return (
     <AuthLayout
       back
       iconName="lock-outline"
-      title="Forgot password?"
-      subtitle="Enter your email and we’ll send you a link to reset your password."
+      title={t("auth.forgot")}
+      subtitle={t("forgot.subtitle")}
     >
       <AppInput
-        placeholder="Email address"
+        placeholder={t("auth.email")}
         value={email}
         onChangeText={setEmail}
         keyboardType="email-address"
         autoCapitalize="none"
       />
 
-      {message ? (
-        <Text className="mt-4 text-sm text-danger dark:text-danger-night">
-          {message}
+      {messageKey ? (
+        <Text className="mt-4 text-sm leading-5 text-danger dark:text-danger-night">
+          {t(messageKey)}
         </Text>
       ) : null}
 
       <View className="mt-5">
         <AppButton
-          title="Send reset link"
+          title={t("forgot.button")}
           onPress={handleSend}
           loading={loading}
         />

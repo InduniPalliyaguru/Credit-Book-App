@@ -1,23 +1,25 @@
-export const getAuthErrorMessage = (error: unknown): string => {
+import type { TranslationKey } from "@/i18n"
+
+export const getAuthErrorKey = (error: unknown): TranslationKey => {
   const code = (error as { code?: string })?.code
 
   switch (code) {
     case "auth/invalid-email":
-      return "Please enter a valid email address."
+      return "error.invalidEmail"
     case "auth/invalid-credential":
     case "auth/user-not-found":
     case "auth/wrong-password":
-      return "Incorrect email or password."
+      return "error.wrongCredentials"
     case "auth/email-already-in-use":
-      return "An account with this email already exists."
+      return "error.emailInUse"
     case "auth/weak-password":
-      return "Password should be at least 6 characters."
+      return "error.weakPassword"
     case "auth/too-many-requests":
-      return "Too many attempts. Please try again later."
+      return "error.tooManyRequests"
     case "auth/network-request-failed":
-      return "No internet connection. Please check your network."
+      return "error.network"
     default:
-      return "Something went wrong. Please try again."
+      return "error.generic"
   }
 }
 

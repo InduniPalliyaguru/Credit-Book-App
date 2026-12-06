@@ -4,15 +4,18 @@ import { router } from "expo-router"
 import AuthLayout from "@/components/AuthLayout"
 import AppInput from "@/components/AppInput"
 import AppButton from "@/components/AppButton"
+import { useLanguage } from "@/hooks/useLanguage"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import { clearError, loginThunk } from "@/store/authSlice"
+import type { TranslationKey } from "@/i18n"
 
 export default function Login() {
+  const { t } = useLanguage()
   const dispatch = useAppDispatch()
   const { loading, error } = useAppSelector((state) => state.auth)
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
-  const [formError, setFormError] = useState("")
+  const [formError, setFormError] = useState<TranslationKey | "">("")
 
   useEffect(() => {
     dispatch(clearError())
@@ -20,42 +23,42 @@ export default function Login() {
 
   const handleLogin = () => {
     if (!email.trim() || !password) {
-      setFormError("Please enter your email and password.")
+      setFormError("login.errorEmpty")
       return
     }
     setFormError("")
     dispatch(loginThunk({ email: email.trim(), password }))
   }
 
-  const message = formError || error
+  const messageKey = formError || (error as TranslationKey | null)
 
   return (
     <AuthLayout
       back
-      title="Welcome back"
-      subtitle="Sign in to manage your shop’s credit book."
+      title={t("login.title")}
+      subtitle={t("login.subtitle")}
       footer={
         <Text className="text-center text-sm text-muted dark:text-night-muted">
-          New here?{" "}
+          {t("login.newHere")}{" "}
           <Text
             onPress={() => router.push("/register")}
             className="font-bold text-brand dark:text-brand-night"
           >
-            Create an account
+            {t("login.createAccount")}
           </Text>
         </Text>
       }
     >
       <View className="gap-3">
         <AppInput
-          placeholder="Email address"
+          placeholder={t("auth.email")}
           value={email}
           onChangeText={setEmail}
           keyboardType="email-address"
           autoCapitalize="none"
         />
         <AppInput
-          placeholder="Password"
+          placeholder={t("auth.password")}
           value={password}
           onChangeText={setPassword}
           secureTextEntry
@@ -64,18 +67,22 @@ export default function Login() {
           onPress={() => router.push("/forgot-password")}
           className="self-end text-sm font-bold text-brand dark:text-brand-night"
         >
-          Forgot password?
+          {t("auth.forgot")}
         </Text>
       </View>
 
-      {message ? (
-        <Text className="mt-4 text-sm text-danger dark:text-danger-night">
-          {message}
+      {messageKey ? (
+        <Text className="mt-4 text-sm leading-5 text-danger dark:text-danger-night">
+          {t(messageKey)}
         </Text>
       ) : null}
 
       <View className="mt-5">
-        <AppButton title="Log in" onPress={handleLogin} loading={loading} />
+        <AppButton
+          title={t("login.button")}
+          onPress={handleLogin}
+          loading={loading}
+        />
       </View>
     </AuthLayout>
   )

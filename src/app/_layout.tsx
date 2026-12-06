@@ -13,6 +13,7 @@ import { auth } from "@/service/firebase"
 import { toAuthUser } from "@/service/auth.service"
 import { initNotifications } from "@/service/notification.service"
 import { ThemeProvider } from "@/context/ThemeContext"
+import { LanguageProvider } from "@/context/LanguageContext"
 
 SplashScreen.preventAutoHideAsync()
 
@@ -48,8 +49,10 @@ export default function RootLayout() {
   return (
     <Provider store={store}>
       <ThemeProvider>
-        <StatusBar style="auto" />
-        <Stack screenOptions={{ headerShown: false }} />
+        <LanguageProvider>
+          <StatusBar style="auto" />
+          <Stack screenOptions={{ headerShown: false }} />
+        </LanguageProvider>
       </ThemeProvider>
     </Provider>
   )

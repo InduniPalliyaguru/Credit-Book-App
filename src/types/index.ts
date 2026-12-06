@@ -50,5 +50,5 @@ export interface AppSettings {
   defaultCreditLimit: number
   remindersEnabled: boolean
   biometricEnabled: boolean
-  smsLanguage: "en" | "si"
+  smsLanguage: "en" | "si" | "ta"
 }

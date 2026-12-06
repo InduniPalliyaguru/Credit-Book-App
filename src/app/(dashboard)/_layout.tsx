@@ -2,13 +2,15 @@ import { useEffect } from "react"
 import { Redirect, Tabs } from "expo-router"
 import MaterialIcons from "@react-native-vector-icons/material-icons"
 import { useColorScheme } from "nativewind"
+import BiometricGate from "@/components/BiometricGate"
 import { colors } from "@/constants/colors"
+import { useLanguage } from "@/hooks/useLanguage"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import { fetchCustomers } from "@/store/customerSlice"
 import { fetchTransactions } from "@/store/transactionSlice"
-import BiometricGate from "@/components/BiometricGate"
 
 export default function DashboardLayout() {
+  const { t } = useLanguage()
   const dispatch = useAppDispatch()
   const { colorScheme } = useColorScheme()
   const theme = colors[colorScheme === "dark" ? "dark" : "light"]
@@ -39,7 +41,7 @@ export default function DashboardLayout() {
         <Tabs.Screen
           name="home"
           options={{
-            title: "Home",
+            title: t("tab.home"),
             tabBarIcon: ({ color, size }) => (
               <MaterialIcons name="home" size={size} color={color} />
             ),
@@ -48,7 +50,7 @@ export default function DashboardLayout() {
         <Tabs.Screen
           name="customers"
           options={{
-            title: "Customers",
+            title: t("tab.customers"),
             tabBarIcon: ({ color, size }) => (
               <MaterialIcons name="people" size={size} color={color} />
             ),
@@ -57,7 +59,7 @@ export default function DashboardLayout() {
         <Tabs.Screen
           name="activity"
           options={{
-            title: "Activity",
+            title: t("tab.activity"),
             tabBarIcon: ({ color, size }) => (
               <MaterialIcons name="receipt-long" size={size} color={color} />
             ),
@@ -66,7 +68,7 @@ export default function DashboardLayout() {
         <Tabs.Screen
           name="profile"
           options={{
-            title: "Profile",
+            title: t("tab.profile"),
             tabBarIcon: ({ color, size }) => (
               <MaterialIcons name="person" size={size} color={color} />
             ),
