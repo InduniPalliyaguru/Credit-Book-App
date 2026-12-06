@@ -1,18 +1,24 @@
-import { useCallback, useMemo, useState, useEffect } from "react"
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, View } from "react-native"
-import Text from "@/components/AppText"
-import { SafeAreaView } from "react-native-safe-area-context"
-import { router, useLocalSearchParams } from "expo-router"
-import MaterialIcons from "@react-native-vector-icons/material-icons"
-import { useColorScheme } from "nativewind"
 import AppInput from "@/components/AppInput"
+import Text from "@/components/AppText"
 import CustomerRow from "@/components/CustomerRow"
 import { colors } from "@/constants/colors"
-import { useAppDispatch, useAppSelector } from "@/store/hooks"
-import { fetchCustomers } from "@/store/customerSlice"
-import { CreditStatus, getStatus } from "@/utils/credit"
 import { useDefaultLimit } from "@/hooks/useDefaultLimit"
+import { fetchCustomers } from "@/store/customerSlice"
+import { useAppDispatch, useAppSelector } from "@/store/hooks"
+import { CreditStatus, getStatus } from "@/utils/credit"
+import MaterialIcons from "@react-native-vector-icons/material-icons"
+import { router, useLocalSearchParams } from "expo-router"
+import { useColorScheme } from "nativewind"
+import { useCallback, useEffect, useMemo, useState } from "react"
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  RefreshControl,
+  View,
+} from "react-native"
 import Animated, { FadeInDown } from "react-native-reanimated"
+import { SafeAreaView } from "react-native-safe-area-context"
 
 const FILTERS: { key: "all" | CreditStatus; label: string }[] = [
   { key: "all", label: "All" },
@@ -57,7 +63,7 @@ export default function Customers() {
   }, [items, query, filter, defaultLimit])
 
   const openCustomer = useCallback((id: string) => {
-    router.push({ pathname: "/customers/[id]", params: { id } })
+    router.push({ pathname: "/customer/[id]", params: { id } })
   }, [])
 
   const handleRefresh = async () => {
@@ -157,7 +163,7 @@ export default function Customers() {
         )}
 
         <Pressable
-          onPress={() => router.push("/customers/form")}
+          onPress={() => router.push("/customer-form")}
           className="absolute bottom-6 right-5 h-14 w-14 items-center justify-center rounded-2xl bg-brand active:opacity-80 dark:bg-brand-night"
         >
           <MaterialIcons

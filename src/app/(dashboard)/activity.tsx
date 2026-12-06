@@ -1,14 +1,14 @@
-import { useCallback, useMemo, useState } from "react"
-import { FlatList, Pressable, RefreshControl, View } from "react-native"
 import Text from "@/components/AppText"
-import { router } from "expo-router"
-import { SafeAreaView } from "react-native-safe-area-context"
-import { useColorScheme } from "nativewind"
 import TransactionRow from "@/components/TransactionRow"
 import { colors } from "@/constants/colors"
-import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import { fetchCustomers } from "@/store/customerSlice"
+import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import { fetchTransactions } from "@/store/transactionSlice"
+import { router } from "expo-router"
+import { useColorScheme } from "nativewind"
+import { useCallback, useMemo, useState } from "react"
+import { FlatList, Pressable, RefreshControl, View } from "react-native"
+import { SafeAreaView } from "react-native-safe-area-context"
 
 const FILTERS = [
   { key: "all", label: "All" },
@@ -38,7 +38,7 @@ export default function Activity() {
   )
 
   const openCustomer = useCallback((id: string) => {
-    router.push({ pathname: "/customers/[id]", params: { id } })
+    router.push({ pathname: "/customer/[id]", params: { id } })
   }, [])
 
   const handleRefresh = async () => {

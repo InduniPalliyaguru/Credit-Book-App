@@ -1,5 +1,12 @@
 import { useMemo, useState } from "react"
-import { Alert, Pressable, ScrollView, View } from "react-native"
+import {
+  Alert,
+  Linking,
+  Pressable,
+  ScrollView,
+  ToastAndroid,
+  View,
+} from "react-native"
 import Text from "@/components/AppText"
 import { router, useLocalSearchParams } from "expo-router"
 import Avatar from "@/components/Avatar"
@@ -77,6 +84,33 @@ export default function AddEntry() {
   const overpaid =
     !!customer && validAmount && type === "payment" && newBalance < 0
 
+  const setupReminder = async () => {
+    if (!customer) return
+    try {
+      const allowed = await requestNotificationPermission()
+      if (!allowed) {
+        Alert.alert(
+          "Notifications are off",
+          "Allow notifications for this app in your phone settings to get payment reminders.",
+          [
+            { text: "Cancel", style: "cancel" },
+            { text: "Open settings", onPress: () => Linking.openSettings() },
+          ],
+        )
+        return
+      }
+      await scheduleCollectionReminder({
+        customerId: customer.id,
+        customerName: customer.name,
+        balance: newBalance,
+        minutes: remindMinutes,
+      })
+      ToastAndroid.show("Reminder set ✓", ToastAndroid.SHORT)
+    } catch (error) {
+      Alert.alert("Reminder could not be set", String(error))
+    }
+  }
+
   const save = async () => {
     if (!customer || !userId) return
     const result = await dispatch(
@@ -93,17 +127,7 @@ export default function AddEntry() {
 
     if (addTransactionThunk.fulfilled.match(result)) {
       if (type === "credit" && remindMinutes > 0 && remindersEnabled) {
-        try {
-          const allowed = await requestNotificationPermission()
-          if (allowed) {
-            await scheduleCollectionReminder({
-              customerId: customer.id,
-              customerName: customer.name,
-              balance: newBalance,
-              minutes: remindMinutes,
-            })
-          }
-        } catch {}
+        await setupReminder()
       }
       router.back()
     }

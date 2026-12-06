@@ -1,15 +1,10 @@
-import { useCallback, useMemo } from "react"
-import { Alert, FlatList, Linking, Pressable, View } from "react-native"
-import Text from "@/components/AppText"
-import { router, useLocalSearchParams } from "expo-router"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
-import MaterialIcons from "@react-native-vector-icons/material-icons"
-import { useColorScheme } from "nativewind"
-import Avatar from "@/components/Avatar"
 import AppButton from "@/components/AppButton"
+import Text from "@/components/AppText"
+import Avatar from "@/components/Avatar"
 import StatusBadge from "@/components/StatusBadge"
 import TransactionRow from "@/components/TransactionRow"
 import { colors } from "@/constants/colors"
+import { useDefaultLimit } from "@/hooks/useDefaultLimit"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import { deleteTransactionThunk } from "@/store/transactionSlice"
 import { Transaction } from "@/types"
@@ -19,8 +14,13 @@ import {
   getLimit,
   getStatus,
 } from "@/utils/credit"
-import { useDefaultLimit } from "@/hooks/useDefaultLimit"
+import MaterialIcons from "@react-native-vector-icons/material-icons"
+import { router, useLocalSearchParams } from "expo-router"
 import * as SMS from "expo-sms"
+import { useColorScheme } from "nativewind"
+import { useCallback, useMemo } from "react"
+import { Alert, FlatList, Linking, Pressable, View } from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 export default function CustomerDetail() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -96,7 +96,7 @@ export default function CustomerDetail() {
 
   const openAddEntry = (type: "credit" | "payment") =>
     router.push({
-      pathname: "/customers/add-entry",
+      pathname: "/add-entry",
       params: { customerId: customer.id, type },
     })
 
@@ -117,7 +117,7 @@ export default function CustomerDetail() {
           <Pressable
             onPress={() =>
               router.push({
-                pathname: "/customers/form",
+                pathname: "/customer-form",
                 params: { id: customer.id },
               })
             }

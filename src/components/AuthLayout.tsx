@@ -1,5 +1,11 @@
 import { ComponentProps, ReactNode, useCallback } from "react"
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native"
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
+} from "react-native"
 import Text from "@/components/AppText"
 import { router, useFocusEffect } from "expo-router"
 import { setStatusBarStyle } from "expo-status-bar"
@@ -141,7 +147,7 @@ export default function AuthLayout({
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ScrollView
-          contentContainerClassName="relative grow"
+          contentContainerStyle={{ flexGrow: 1, paddingBottom: insets.bottom }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >

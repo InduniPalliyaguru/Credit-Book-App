@@ -1,23 +1,23 @@
-import { useMemo, useState } from "react"
-import { Pressable, RefreshControl, ScrollView, View } from "react-native"
-import Text from "@/components/AppText"
-import { router } from "expo-router"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
-import MaterialIcons from "@react-native-vector-icons/material-icons"
-import { useColorScheme } from "nativewind"
 import AppButton from "@/components/AppButton"
+import Text from "@/components/AppText"
 import Avatar from "@/components/Avatar"
 import TransactionRow from "@/components/TransactionRow"
 import { colors } from "@/constants/colors"
-import { useAppDispatch, useAppSelector } from "@/store/hooks"
+import { useDefaultLimit } from "@/hooks/useDefaultLimit"
+import { useTheme } from "@/hooks/useTheme"
 import { fetchCustomers } from "@/store/customerSlice"
+import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import { fetchTransactions } from "@/store/transactionSlice"
 import { formatMoney, getStatus } from "@/utils/credit"
 import { getTodayTotals, getWeeklyCredit } from "@/utils/stats"
-import { useDefaultLimit } from "@/hooks/useDefaultLimit"
-import { useTheme } from "@/hooks/useTheme"
+import MaterialIcons from "@react-native-vector-icons/material-icons"
 import { LinearGradient } from "expo-linear-gradient"
+import { router } from "expo-router"
+import { useColorScheme } from "nativewind"
+import { useMemo, useState } from "react"
+import { Pressable, RefreshControl, ScrollView, View } from "react-native"
 import Animated, { FadeInDown } from "react-native-reanimated"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 const getGreeting = () => {
   const hour = new Date().getHours()
@@ -69,10 +69,10 @@ export default function Home() {
   }
 
   const openAddEntry = (type: "credit" | "payment") =>
-    router.push({ pathname: "/customers/add-entry", params: { type } })
+    router.push({ pathname: "/add-entry", params: { type } })
 
   const openCustomer = (id: string) =>
-    router.push({ pathname: "/customers/[id]", params: { id } })
+    router.push({ pathname: "/customer/[id]", params: { id } })
 
   return (
     <ScrollView
@@ -215,7 +215,7 @@ export default function Home() {
           </Text>
           <AppButton
             title="Add customer"
-            onPress={() => router.push("/customers/form")}
+            onPress={() => router.push("/customer-form")}
           />
         </View>
       ) : (
