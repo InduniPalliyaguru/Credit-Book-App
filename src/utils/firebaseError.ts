@@ -23,17 +23,17 @@ export const getAuthErrorKey = (error: unknown): TranslationKey => {
   }
 }
 
-export const getDataErrorMessage = (error: unknown): string => {
+export const getDataErrorKey = (error: unknown): TranslationKey => {
   const code = (error as { code?: string })?.code
 
   switch (code) {
     case "permission-denied":
-      return "You don’t have permission to do that. Please log in again."
+      return "error.permissionDenied"
     case "unavailable":
-      return "Can’t reach the server. Please check your internet connection."
+      return "error.unavailable"
     case "not-found":
-      return "This record no longer exists."
+      return "error.notFound"
     default:
-      return "Something went wrong. Please try again."
+      return "error.generic"
   }
 }

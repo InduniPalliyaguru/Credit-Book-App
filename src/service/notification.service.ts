@@ -1,6 +1,5 @@
 import { Platform } from "react-native"
 import * as Notifications from "expo-notifications"
-import { formatMoney } from "@/utils/credit"
 
 const CHANNEL_ID = "reminders"
 let channelReady = false
@@ -30,13 +29,23 @@ export const initNotifications = async () => {
   }
 }
 
+const withTimeout = <T>(promise: Promise<T>, ms: number, fallback: T) =>
+  Promise.race([
+    promise,
+    new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms)),
+  ])
+
 export const requestNotificationPermission = async (): Promise<boolean> => {
   try {
     const current = await Notifications.getPermissionsAsync()
     if (current.granted) return true
 
-    const asked = await Notifications.requestPermissionsAsync()
-    return asked.granted
+    const asked = await withTimeout(
+      Notifications.requestPermissionsAsync(),
+      10000,
+      null,
+    )
+    return asked?.granted ?? false
   } catch {
     return false
   }
@@ -44,25 +53,21 @@ export const requestNotificationPermission = async (): Promise<boolean> => {
 
 type ReminderInput = {
   customerId: string
-  customerName: string
-  balance: number
+  title: string
+  body: string
   minutes: number
 }
 
 export const scheduleCollectionReminder = async ({
   customerId,
-  customerName,
-  balance,
+  title,
+  body,
   minutes,
 }: ReminderInput) => {
   const date = new Date(Date.now() + minutes * 60 * 1000)
 
   return Notifications.scheduleNotificationAsync({
-    content: {
-      title: "Time to collect payment",
-      body: `${customerName} owes ${formatMoney(balance)}. Tap to view.`,
-      data: { customerId },
-    },
+    content: { title, body, data: { customerId } },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DATE,
       date,
@@ -70,3 +75,9 @@ export const scheduleCollectionReminder = async ({
     },
   })
 }
+
+export const sendTestNotification = (title: string, body: string) =>
+  Notifications.scheduleNotificationAsync({
+    content: { title, body },
+    trigger: channelReady ? { channelId: CHANNEL_ID } : null,
+  })

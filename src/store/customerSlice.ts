@@ -6,7 +6,7 @@ import {
   isRejected,
 } from "@reduxjs/toolkit"
 import * as customerService from "@/service/customer.service"
-import { getDataErrorMessage } from "@/utils/firebaseError"
+import { getDataErrorKey } from "@/utils/firebaseError"
 import { logoutThunk } from "./authSlice"
 import { Customer, CustomerInput } from "@/types"
 import { addTransactionThunk, deleteTransactionThunk } from "./transactionSlice"
@@ -31,7 +31,7 @@ export const fetchCustomers = createAsyncThunk<Customer[], string, ThunkConfig>(
     try {
       return await customerService.getCustomers(userId)
     } catch (e) {
-      return rejectWithValue(getDataErrorMessage(e))
+      return rejectWithValue(getDataErrorKey(e))
     }
   },
 )
@@ -44,7 +44,7 @@ export const addCustomerThunk = createAsyncThunk<
   try {
     return await customerService.addCustomer(userId, input)
   } catch (e) {
-    return rejectWithValue(getDataErrorMessage(e))
+    return rejectWithValue(getDataErrorKey(e))
   }
 })
 
@@ -57,7 +57,7 @@ export const updateCustomerThunk = createAsyncThunk<
     await customerService.updateCustomer(id, input)
     return { id, input }
   } catch (e) {
-    return rejectWithValue(getDataErrorMessage(e))
+    return rejectWithValue(getDataErrorKey(e))
   }
 })
 
@@ -70,7 +70,7 @@ export const deleteCustomerThunk = createAsyncThunk<
     await customerService.deleteCustomer(userId, id)
     return id
   } catch (e) {
-    return rejectWithValue(getDataErrorMessage(e))
+    return rejectWithValue(getDataErrorKey(e))
   }
 })
 
@@ -147,7 +147,7 @@ const customerSlice = createSlice({
         ),
         (state, action) => {
           state.loading = false
-          state.error = (action.payload as string) ?? "Something went wrong."
+          state.error = (action.payload as string) ?? "error.generic"
         },
       )
   },
