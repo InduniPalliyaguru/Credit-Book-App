@@ -7,7 +7,6 @@
   "common.addCredit": "+ ක්‍රෙඩිට්",
   "common.addPayment": "+ ගෙවීම",
   "common.deletedCustomer": "මකා දැමූ පාරිභෝගිකයා",
-
   "type.credit": "ක්‍රෙඩිට්",
   "type.payment": "ගෙවීම",
   "status.over": "සීමාව ඉක්මවා ඇත",
@@ -17,7 +16,6 @@
   "filter.payments": "ගෙවීම්",
   "date.today": "අද",
   "date.yesterday": "ඊයේ",
-
   "error.invalidEmail": "කරුණාකර වලංගු ඊමේල් ලිපිනයක් ඇතුළත් කරන්න.",
   "error.wrongCredentials": "වැරදි ඊමේල් ලිපිනයක් හෝ මුරපදයක්.",
   "error.emailInUse": "මෙම ඊමේල් ලිපිනය සහිත ගිණුමක් දැනටමත් පවතී.",
@@ -28,28 +26,23 @@
   "error.permissionDenied": "ඔබට එය කිරීමට අවසර නැත. කරුණාකර නැවත පිවිසෙන්න.",
   "error.unavailable": "සේවාදායකය වෙත සම්බන්ධ වීමට නොහැක. කරුණාකර ඔබේ අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කරන්න.",
   "error.notFound": "මෙම වාර්තාව තවදුරටත් නොමැත.",
-
   "tab.home": "මුල් පිටුව",
   "tab.customers": "පාරිභෝගිකයන්",
   "tab.activity": "ක්‍රියාකාරකම්",
   "tab.profile": "පැතිකඩ",
-
   "welcome.headline": "ඔබේ වෙළඳසැලේ ණය ගනුදෙනු,\nඉතාමත් සරලව.",
   "welcome.subtitle": "සෑම පාරිභෝගිකයෙකුගේම ණය සහ ගෙවීම් එකම පහසු පොතකින් නිරීක්ෂණය කරන්න.",
   "welcome.getStarted": "පටන් ගන්න",
   "welcome.haveAccount": "මට දැනටමත් ගිණුමක් ඇත",
-
   "auth.email": "ඊමේල් ලිපිනය",
   "auth.password": "මුරපදය",
   "auth.forgot": "මුරපදය අමතක වුණාද?",
-
   "login.title": "නැවතත් සාදරයෙන් පිළිගනිමු",
   "login.subtitle": "ඔබේ වෙළඳසැලේ ණය පොත කළමනාකරණය කිරීමට පිවිසෙන්න.",
   "login.button": "පිවිසෙන්න",
   "login.newHere": "මෙතැනට අලුත්ද?",
   "login.createAccount": "ගිණුමක් සාදන්න",
   "login.errorEmpty": "කරුණාකර ඔබේ ඊමේල් ලිපිනය සහ මුරපදය ඇතුළත් කරන්න.",
-
   "register.title": "ඔබේ ගිණුම සාදන්න",
   "register.subtitle": "මිනිත්තුවකටත් අඩු කාලයකින් ඔබේ වෙළඳසැල සකසන්න.",
   "register.shopName": "වෙළඳසැලේ නම",
@@ -59,19 +52,16 @@
   "register.already": "දැනටමත් ලියාපදිංචි වී සිටිනවාද?",
   "register.errorFill": "කරුණාකර සියලුම කොටස් පුරවන්න.",
   "register.errorMismatch": "මුරපද නොගැලපේ.",
-
   "forgot.subtitle": "ඔබේ ඊමේල් ලිපිනය ඇතුළත් කරන්න, අපි ඔබට ඔබේ මුරපදය නැවත සැකසීමට සබැඳියක් එවන්නෙමු.",
   "forgot.button": "නැවත සැකසීමේ සබැඳිය එවන්න",
   "forgot.errorEmpty": "කරුණාකර ඔබේ ඊමේල් ලිපිනය ඇතුළත් කරන්න.",
   "forgot.successTitle": "ඔබේ Inbox පරීක්ෂා කරන්න",
   "forgot.successBody": "අපි ඔබේ ඊමේල් ලිපිනයට මුරපද නැවත සැකසීමේ සබැඳියක් එවා ඇත.",
-
   "lock.title": "Credo අගුළු දමා ඇත",
   "lock.subtitle": "ඉදිරියට යාමට ඔබේ ඇඟිලි සලකුණ හෝ තිර අගුල භාවිත කරන්න.",
   "lock.unlock": "අගුළු හරින්න",
   "lock.logout": "ඒ වෙනුවට පිටවන්න",
   "lock.prompt": "Credo අගුළු හරින්න",
-
   "home.goodMorning": "සුභ උදෑසනක්",
   "home.goodAfternoon": "සුභ දහවලක්",
   "home.goodEvening": "සුභ සන්ධ්‍යාවක්",
@@ -87,11 +77,9 @@
   "home.recent": "මෑත ක්‍රියාකාරකම්",
   "home.seeAll": "සියල්ල බලන්න",
   "home.noEntries": "තවම සටහන් නැත.",
-
   "customers.search": "නම, අන්වර්ථ නාමය හෝ දුරකථන අංකය සොයන්න",
   "customers.emptyNone": "තවම පාරිභෝගිකයින් නැත. ඔබේ පළමු පාරිභෝගිකයා එක් කිරීමට + ටැප් කරන්න.",
   "customers.emptyFound": "පාරිභෝගිකයින් හමු නොවීය.",
-
   "form.newTitle": "නව පාරිභෝගිකයා",
   "form.editTitle": "පාරිභෝගිකයා සංස්කරණය කරන්න",
   "form.camera": "කැමරාව",
@@ -119,7 +107,6 @@
   "form.contactsDeniedBody": "පාරිභෝගිකයෙකු එක් කිරීමට කරුණාකර සම්බන්ධතා (Contacts) සඳහා අවසර දෙන්න.",
   "form.deleteTitle": "පාරිභෝගිකයා මකන්නද?",
   "form.deleteBody": "{{name}} සහ ඔවුන්ගේ සියලුම සටහන් ස්ථිරවම ඉවත් කරනු ලැබේ.",
-
   "detail.balance": "වත්මන් ශේෂය",
   "detail.limitUsed": "සීමාව {{limit}} · {{percent}}%ක් භාවිත කර ඇත",
   "detail.history": "ඉතිහාසය",
@@ -131,7 +118,6 @@
   "detail.noBalanceBody": "{{name}} හට ගෙවීමට හිඟ මුදලක් නොමැත.",
   "detail.smsUnavailableTitle": "SMS පණිවිඩ ලබා ගත නොහැක",
   "detail.smsUnavailableBody": "මෙම උපාංගයෙන් කෙටි පණිවිඩ යැවිය නොහැක.",
-
   "entry.title": "නව සටහන",
   "entry.creditGiven": "ලබා දුන් ක්‍රෙඩිට්",
   "entry.paymentReceived": "ලැබුණු ගෙවීම",
@@ -154,19 +140,15 @@
   "entry.overLimitTitle": "ණය සීමාව ඉක්මවා ඇත",
   "entry.overLimitBody": "{{name}} හි ශේෂය {{balance}}ක් වනු ඇති අතර එය {{limit}}ක සීමාව ඉක්මවයි. ඉදිරියට යන්නද?",
   "entry.save": "සටහන සුරකින්න",
-
   "activity.empty": "තවම සටහන් නැත. එය මෙහි දැකීමට ක්‍රෙඩිට් එකක් හෝ ගෙවීමක් එක් කරන්න.",
   "activity.noMatch": "මෙම පෙරහනට ගැළපෙන සටහන් නොමැත.",
-
   "notif.title": "ගෙවීම් එකතු කිරීමට කාලයයි",
   "notif.body": "{{name}} විසින් {{amount}}ක් ගෙවිය යුතුය. බැලීමට ටැප් කරන්න.",
   "notif.set": "සිහිකැඳවීම සකසා ඇත ✓",
   "notif.failed": "සිහිකැඳවීම සැකසීමට නොහැකි විය",
   "notif.testTitle": "Credo පරීක්ෂණ දැනුම්දීම",
   "notif.testBody": "ඔබට මෙය පෙනේ නම්, දැනුම්දීම් ක්‍රියාත්මක වේ.",
-
   "sms.reminder": "ආයුබෝවන්🙏 {{name}}, මෙය {{shop}} වෙතින් ලැබෙන මිත්‍රශීලී සිහිකැඳවීමකි: ඔබේ හිඟ ශේෂය {{amount}} කි. ස්තූතියි!",
-
   "profile.title": "පැතිකඩ",
   "profile.preferences": "සැකසුම්",
   "profile.darkMode": "අඳුරු මාදිලිය",
@@ -186,5 +168,16 @@
   "profile.bioUnavailTitle": "ජෛවමිතික අගුල ලබා ගත නොහැක",
   "profile.bioUnavailBody": "පළමුව ඔබේ දුරකථන සැකසුම් තුළ ඇඟිලි සලකුණක් හෝ තිර අගුලක් සකසන්න.",
   "profile.bioConfirm": "යෙදුම් අගුල ක්‍රියාත්මක කිරීමට තහවුරු කරන්න",
-  "profile.yourShop": "ඔබේ වෙළඳසැල"
+  "profile.yourShop": "ඔබේ වෙළඳසැල",
+  "profile.tapToEdit": "වෙළඳසැලේ විස්තර සංස්කරණය කිරීමට ටැප් කරන්න",
+  "shop.title": "වෙළඳසැලේ විස්තර",
+  "shop.name": "වෙළඳසැලේ නම *",
+  "shop.namePlaceholder": "උදා: සුනිල් ස්ටෝර්ස්",
+  "shop.phone": "වෙළඳසැලේ දුරකථන අංකය (අත්‍යවශ්‍ය නොවේ)",
+  "shop.address": "වෙළඳසැලේ ලිපිනය (අත්‍යවශ්‍ය නොවේ)",
+  "shop.addressPlaceholder": "ලිපිනය",
+  "shop.save": "වෙළඳසැලේ විස්තර සුරකින්න",
+  "shop.errorName": "වෙළඳසැලේ නම අත්‍යවශ්‍ය වේ.",
+  "shop.errorPhone": "කරුණාකර වලංගු දුරකථන අංකයක් ඇතුළත් කරන්න.",
+  "shop.saved": "වෙළඳසැලේ විස්තර සුරැකිනි ✓"
 }

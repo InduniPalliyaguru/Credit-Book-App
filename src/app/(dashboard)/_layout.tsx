@@ -8,6 +8,7 @@ import { useLanguage } from "@/hooks/useLanguage"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import { fetchCustomers } from "@/store/customerSlice"
 import { fetchTransactions } from "@/store/transactionSlice"
+import { fetchShop } from "@/store/shopSlice"
 
 export default function DashboardLayout() {
   const { t, lang } = useLanguage()
@@ -21,6 +22,7 @@ export default function DashboardLayout() {
     if (uid) {
       dispatch(fetchCustomers(uid))
       dispatch(fetchTransactions(uid))
+      dispatch(fetchShop(uid))
     }
   }, [uid, dispatch])
 

@@ -52,3 +52,13 @@ export interface AppSettings {
   biometricEnabled: boolean
   smsLanguage: "en" | "si" | "ta"
 }
+
+export interface Shop {
+  name: string
+  phone: string
+  address: string
+  photo: string | null
+  updatedAt: number
+}
+
+export type ShopInput = Omit<Shop, "updatedAt">

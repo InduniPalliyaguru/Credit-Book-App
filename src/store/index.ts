@@ -3,6 +3,7 @@ import authReducer from "./authSlice"
 import customerReducer from "./customerSlice"
 import transactionReducer from "./transactionSlice"
 import settingsReducer from "./settingsSlice"
+import shopReducer from "./shopSlice"
 
 export const store = configureStore({
   reducer: {
@@ -10,6 +11,7 @@ export const store = configureStore({
     customers: customerReducer,
     transactions: transactionReducer,
     settings: settingsReducer,
+    shop: shopReducer,
   },
 })
 

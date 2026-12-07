@@ -186,5 +186,16 @@
   "profile.bioUnavailTitle": "Biometrics unavailable",
   "profile.bioUnavailBody": "Set up a fingerprint or screen lock in your phone settings first.",
   "profile.bioConfirm": "Confirm to turn on app lock",
-  "profile.yourShop": "Your shop"
+  "profile.yourShop": "Your shop",
+  "profile.tapToEdit": "Tap to edit shop details",
+  "shop.title": "Shop details",
+  "shop.name": "Shop name *",
+  "shop.namePlaceholder": "e.g. Sunil Stores",
+  "shop.phone": "Shop phone (optional)",
+  "shop.address": "Shop address (optional)",
+  "shop.addressPlaceholder": "Address",
+  "shop.save": "Save shop details",
+  "shop.errorName": "Shop name is required.",
+  "shop.errorPhone": "Enter a valid phone number.",
+  "shop.saved": "Shop details saved ✓"
 }
