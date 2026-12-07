@@ -1,7 +1,6 @@
 import { useCallback, useMemo } from "react"
 import { Alert, FlatList, Linking, Pressable, View } from "react-native"
 import { router, useLocalSearchParams } from "expo-router"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
 import * as SMS from "expo-sms"
 import MaterialIcons from "@react-native-vector-icons/material-icons"
 import AppButton from "@/components/AppButton"
@@ -22,12 +21,12 @@ import {
   getLimit,
   getStatus,
 } from "@/utils/credit"
+import HeroHeader from "@/components/HeroHeader"
 
 export default function CustomerDetail() {
   const { t } = useLanguage()
   const { id } = useLocalSearchParams<{ id: string }>()
   const dispatch = useAppDispatch()
-  const insets = useSafeAreaInsets()
   const { isDark } = useTheme()
   const theme = colors[isDark ? "dark" : "light"]
   const defaultLimit = useDefaultLimit()
@@ -114,10 +113,7 @@ export default function CustomerDetail() {
 
   const header = (
     <View>
-      <View
-        style={{ paddingTop: insets.top + 12 }}
-        className="rounded-b-[32px] bg-night-header px-5 pb-20"
-      >
+      <HeroHeader bottomPadding={80}>
         <View className="flex-row items-center justify-between">
           <Pressable
             onPress={() => router.back()}
@@ -155,7 +151,7 @@ export default function CustomerDetail() {
             </Text>
           </View>
         </View>
-      </View>
+      </HeroHeader>
 
       <View className="-mt-12 mx-5 rounded-3xl bg-white p-5 dark:bg-night-card">
         <Text className="text-xs text-muted dark:text-night-muted">

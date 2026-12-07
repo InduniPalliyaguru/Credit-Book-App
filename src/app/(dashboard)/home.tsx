@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react"
 import { Pressable, RefreshControl, ScrollView, View } from "react-native"
 import { router } from "expo-router"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { LinearGradient } from "expo-linear-gradient"
 import Animated, { FadeInDown } from "react-native-reanimated"
 import MaterialIcons from "@react-native-vector-icons/material-icons"
@@ -19,6 +18,7 @@ import { fetchTransactions } from "@/store/transactionSlice"
 import type { TranslationKey } from "@/i18n"
 import { formatMoney, getStatus } from "@/utils/credit"
 import { getTodayTotals, getWeeklyCredit } from "@/utils/stats"
+import HeroHeader from "@/components/HeroHeader"
 
 const getGreetingKey = (): TranslationKey => {
   const hour = new Date().getHours()
@@ -30,7 +30,6 @@ const getGreetingKey = (): TranslationKey => {
 export default function Home() {
   const { t } = useLanguage()
   const dispatch = useAppDispatch()
-  const insets = useSafeAreaInsets()
   const { isDark, toggle } = useTheme()
   const theme = colors[isDark ? "dark" : "light"]
 
@@ -87,10 +86,7 @@ export default function Home() {
         />
       }
     >
-      <View
-        style={{ paddingTop: insets.top + 12 }}
-        className="rounded-b-[32px] bg-night-header px-5 pb-20"
-      >
+      <HeroHeader bottomPadding={80}>
         <View className="flex-row items-center justify-between">
           <View className="flex-1 flex-row items-center gap-3">
             <Avatar name={shopName || "?"} size={46} />
@@ -119,7 +115,7 @@ export default function Home() {
             />
           </Pressable>
         </View>
-      </View>
+      </HeroHeader>
 
       <Animated.View
         entering={FadeInDown.duration(500)}

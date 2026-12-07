@@ -14,6 +14,7 @@ import { LinearGradient } from "expo-linear-gradient"
 import Animated, { FadeInDown } from "react-native-reanimated"
 import MaterialIcons from "@react-native-vector-icons/material-icons"
 import BrandMark from "@/components/BrandMark"
+import HeroHeader from "@/components/HeroHeader"
 import { useTheme } from "@/hooks/useTheme"
 
 type IconName = ComponentProps<typeof MaterialIcons>["name"]
@@ -153,22 +154,7 @@ export default function AuthLayout({
         >
           <BottomPattern isDark={isDark} />
 
-          <LinearGradient
-            colors={["#4A2A18", "#1B1210"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={{
-              paddingTop: insets.top + 12,
-              paddingHorizontal: 24,
-              paddingBottom: 72,
-              borderBottomLeftRadius: 40,
-              borderBottomRightRadius: 40,
-              overflow: "hidden",
-            }}
-          >
-            <View className="absolute -right-16 -top-8 h-56 w-56 rounded-full bg-brand-soft/20" />
-            <View className="absolute -left-24 top-28 h-52 w-52 rounded-full bg-brand/20" />
-
+          <HeroHeader>
             {back ? (
               <Pressable
                 onPress={() => router.back()}
@@ -206,7 +192,7 @@ export default function AuthLayout({
                 {subtitle}
               </Text>
             </Animated.View>
-          </LinearGradient>
+          </HeroHeader>
 
           <Animated.View
             entering={FadeInDown.delay(150).duration(500)}
