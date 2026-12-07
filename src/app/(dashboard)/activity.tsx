@@ -1,31 +1,36 @@
+import { useCallback, useMemo, useState } from "react"
+import { FlatList, Pressable, RefreshControl, View } from "react-native"
+import { router } from "expo-router"
+import { SafeAreaView } from "react-native-safe-area-context"
 import Text from "@/components/AppText"
 import TransactionRow from "@/components/TransactionRow"
 import { colors } from "@/constants/colors"
-import { fetchCustomers } from "@/store/customerSlice"
+import { useLanguage } from "@/hooks/useLanguage"
+import { useTheme } from "@/hooks/useTheme"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
+import { fetchCustomers } from "@/store/customerSlice"
 import { fetchTransactions } from "@/store/transactionSlice"
-import { router } from "expo-router"
-import { useColorScheme } from "nativewind"
-import { useCallback, useMemo, useState } from "react"
-import { FlatList, Pressable, RefreshControl, View } from "react-native"
-import { SafeAreaView } from "react-native-safe-area-context"
+import type { TranslationKey } from "@/i18n"
 
-const FILTERS = [
-  { key: "all", label: "All" },
-  { key: "credit", label: "Credit" },
-  { key: "payment", label: "Payments" },
-] as const
+type Filter = "all" | "credit" | "payment"
+
+const FILTERS: { key: Filter; labelKey: TranslationKey }[] = [
+  { key: "all", labelKey: "filter.all" },
+  { key: "credit", labelKey: "type.credit" },
+  { key: "payment", labelKey: "filter.payments" },
+]
 
 export default function Activity() {
+  const { t } = useLanguage()
   const dispatch = useAppDispatch()
-  const { colorScheme } = useColorScheme()
-  const theme = colors[colorScheme === "dark" ? "dark" : "light"]
+  const { isDark } = useTheme()
+  const theme = colors[isDark ? "dark" : "light"]
 
   const user = useAppSelector((state) => state.auth.user)
   const customers = useAppSelector((state) => state.customers.items)
   const transactions = useAppSelector((state) => state.transactions.items)
 
-  const [filter, setFilter] = useState<"all" | "credit" | "payment">("all")
+  const [filter, setFilter] = useState<Filter>("all")
   const [refreshing, setRefreshing] = useState(false)
 
   const names = useMemo(
@@ -33,7 +38,7 @@ export default function Activity() {
     [customers],
   )
   const data = useMemo(
-    () => transactions.filter((t) => filter === "all" || t.type === filter),
+    () => transactions.filter((tx) => filter === "all" || tx.type === filter),
     [transactions, filter],
   )
 
@@ -56,13 +61,13 @@ export default function Activity() {
       <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
         <View className="px-5 pb-2 pt-4">
           <Text className="text-2xl font-extrabold text-ink dark:text-night-ink">
-            Activity{" "}
-            <Text className="text-base font-normal text-muted dark:text-night-muted">
+            {t("tab.activity")}{" "}
+            <Text className="text-base text-muted dark:text-night-muted">
               · {data.length}
             </Text>
           </Text>
 
-          <View className="mt-3 flex-row gap-2">
+          <View className="mt-3 flex-row flex-wrap gap-2">
             {FILTERS.map((f) => (
               <Pressable
                 key={f.key}
@@ -80,7 +85,7 @@ export default function Activity() {
                       : "text-ink dark:text-night-ink"
                   }`}
                 >
-                  {f.label}
+                  {t(f.labelKey)}
                 </Text>
               </Pressable>
             ))}
@@ -94,7 +99,9 @@ export default function Activity() {
             <Pressable onPress={() => openCustomer(item.customerId)}>
               <TransactionRow
                 transaction={item}
-                title={names.get(item.customerId) ?? "Deleted customer"}
+                title={
+                  names.get(item.customerId) ?? t("common.deletedCustomer")
+                }
                 subtitle={item.note || undefined}
               />
             </Pressable>
@@ -110,8 +117,8 @@ export default function Activity() {
           ListEmptyComponent={
             <Text className="mt-16 text-center text-sm text-muted dark:text-night-muted">
               {transactions.length === 0
-                ? "No entries yet. Add a credit or payment to see it here."
-                : "No entries match this filter."}
+                ? t("activity.empty")
+                : t("activity.noMatch")}
             </Text>
           }
         />

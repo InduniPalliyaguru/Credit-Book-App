@@ -1,45 +1,46 @@
+import { useMemo, useState } from "react"
+import { Pressable, RefreshControl, ScrollView, View } from "react-native"
+import { router } from "expo-router"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { LinearGradient } from "expo-linear-gradient"
+import Animated, { FadeInDown } from "react-native-reanimated"
+import MaterialIcons from "@react-native-vector-icons/material-icons"
 import AppButton from "@/components/AppButton"
-import Text from "@/components/AppText"
 import Avatar from "@/components/Avatar"
+import Text from "@/components/AppText"
 import TransactionRow from "@/components/TransactionRow"
 import { colors } from "@/constants/colors"
 import { useDefaultLimit } from "@/hooks/useDefaultLimit"
+import { useLanguage } from "@/hooks/useLanguage"
 import { useTheme } from "@/hooks/useTheme"
-import { fetchCustomers } from "@/store/customerSlice"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
+import { fetchCustomers } from "@/store/customerSlice"
 import { fetchTransactions } from "@/store/transactionSlice"
+import type { TranslationKey } from "@/i18n"
 import { formatMoney, getStatus } from "@/utils/credit"
 import { getTodayTotals, getWeeklyCredit } from "@/utils/stats"
-import MaterialIcons from "@react-native-vector-icons/material-icons"
-import { LinearGradient } from "expo-linear-gradient"
-import { router } from "expo-router"
-import { useColorScheme } from "nativewind"
-import { useMemo, useState } from "react"
-import { Pressable, RefreshControl, ScrollView, View } from "react-native"
-import Animated, { FadeInDown } from "react-native-reanimated"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-const getGreeting = () => {
+const getGreetingKey = (): TranslationKey => {
   const hour = new Date().getHours()
-  if (hour < 12) return "Good morning"
-  if (hour < 17) return "Good afternoon"
-  return "Good evening"
+  if (hour < 12) return "home.goodMorning"
+  if (hour < 17) return "home.goodAfternoon"
+  return "home.goodEvening"
 }
 
 export default function Home() {
+  const { t } = useLanguage()
   const dispatch = useAppDispatch()
   const insets = useSafeAreaInsets()
-  const { colorScheme } = useColorScheme()
-  const theme = colors[colorScheme === "dark" ? "dark" : "light"]
+  const { isDark, toggle } = useTheme()
+  const theme = colors[isDark ? "dark" : "light"]
 
   const user = useAppSelector((state) => state.auth.user)
   const customers = useAppSelector((state) => state.customers.items)
   const transactions = useAppSelector((state) => state.transactions.items)
-  const [refreshing, setRefreshing] = useState(false)
   const defaultLimit = useDefaultLimit()
-  const { isDark, toggle } = useTheme()
+  const [refreshing, setRefreshing] = useState(false)
 
-  const shopName = user?.displayName ?? "Your shop"
+  const shopName = user?.displayName ?? ""
 
   const total = useMemo(
     () => customers.reduce((sum, c) => sum + c.balance, 0),
@@ -91,11 +92,16 @@ export default function Home() {
         className="rounded-b-[32px] bg-night-header px-5 pb-20"
       >
         <View className="flex-row items-center justify-between">
-          <View className="flex-row items-center gap-3">
-            <Avatar name={shopName} size={46} />
-            <View>
-              <Text className="text-xs text-night-muted">{getGreeting()}</Text>
-              <Text className="text-lg font-extrabold text-white">
+          <View className="flex-1 flex-row items-center gap-3">
+            <Avatar name={shopName || "?"} size={46} />
+            <View className="flex-1">
+              <Text className="text-xs text-night-muted">
+                {t(getGreetingKey())}
+              </Text>
+              <Text
+                numberOfLines={1}
+                className="text-lg font-extrabold text-white"
+              >
                 {shopName}
               </Text>
             </View>
@@ -125,12 +131,14 @@ export default function Home() {
           end={{ x: 1, y: 1 }}
           style={{ borderRadius: 24, padding: 20 }}
         >
-          <Text className="text-sm text-white/80">Total outstanding</Text>
+          <Text className="text-sm text-white/80">
+            {t("home.totalOutstanding")}
+          </Text>
           <Text className="mt-1 text-3xl font-extrabold text-white">
             {formatMoney(total)}
           </Text>
           <Text className="mt-1 text-xs text-white/80">
-            {customers.length} customers
+            {t("home.customersCount", { total: customers.length })}
           </Text>
 
           <View className="mt-4 h-12 flex-row items-end gap-2">
@@ -143,7 +151,7 @@ export default function Home() {
             ))}
           </View>
           <Text className="mt-2 text-xs text-white/80">
-            Credit given, last 7 days
+            {t("home.weekChart")}
           </Text>
         </LinearGradient>
       </Animated.View>
@@ -153,11 +161,14 @@ export default function Home() {
         className="mx-5 mt-4 flex-row gap-3"
       >
         <View className="flex-1">
-          <AppButton title="+ Credit" onPress={() => openAddEntry("credit")} />
+          <AppButton
+            title={t("common.addCredit")}
+            onPress={() => openAddEntry("credit")}
+          />
         </View>
         <View className="flex-1">
           <AppButton
-            title="+ Payment"
+            title={t("common.addPayment")}
             variant="outline"
             onPress={() => openAddEntry("payment")}
           />
@@ -170,7 +181,7 @@ export default function Home() {
       >
         <View className="flex-1 rounded-2xl bg-white p-4 dark:bg-night-card">
           <Text className="text-xs text-muted dark:text-night-muted">
-            Credit today
+            {t("home.creditToday")}
           </Text>
           <Text className="mt-1 text-base font-bold text-danger dark:text-danger-night">
             {formatMoney(today.credit)}
@@ -178,7 +189,7 @@ export default function Home() {
         </View>
         <View className="flex-1 rounded-2xl bg-white p-4 dark:bg-night-card">
           <Text className="text-xs text-muted dark:text-night-muted">
-            Paid today
+            {t("home.paidToday")}
           </Text>
           <Text className="mt-1 text-base font-bold text-success dark:text-success-night">
             {formatMoney(today.payment)}
@@ -198,8 +209,7 @@ export default function Home() {
         >
           <MaterialIcons name="warning-amber" size={22} color={theme.danger} />
           <Text className="flex-1 text-sm font-bold text-danger dark:text-danger-night">
-            {overCount} {overCount === 1 ? "customer is" : "customers are"} over
-            their limit
+            {t("home.overLimit", { total: overCount })}
           </Text>
           <MaterialIcons name="chevron-right" size={22} color={theme.danger} />
         </Pressable>
@@ -208,13 +218,13 @@ export default function Home() {
       {customers.length === 0 ? (
         <View className="mx-5 mt-6 rounded-2xl bg-white p-5 dark:bg-night-card">
           <Text className="mb-1 text-base font-bold text-ink dark:text-night-ink">
-            Welcome! Let’s get started
+            {t("home.welcomeTitle")}
           </Text>
           <Text className="mb-4 text-sm text-muted dark:text-night-muted">
-            Add your first customer to start tracking credit.
+            {t("home.welcomeBody")}
           </Text>
           <AppButton
-            title="Add customer"
+            title={t("home.addCustomer")}
             onPress={() => router.push("/customer-form")}
           />
         </View>
@@ -222,31 +232,33 @@ export default function Home() {
         <>
           <View className="mx-5 mb-2 mt-6 flex-row items-center justify-between">
             <Text className="text-base font-bold text-ink dark:text-night-ink">
-              Recent activity
+              {t("home.recent")}
             </Text>
             <Text
               onPress={() => router.push("/activity")}
               className="text-sm font-bold text-brand dark:text-brand-night"
             >
-              See all
+              {t("home.seeAll")}
             </Text>
           </View>
 
           <View className="mx-5 gap-2">
             {recent.length === 0 ? (
               <Text className="mt-2 text-center text-sm text-muted dark:text-night-muted">
-                No entries yet.
+                {t("home.noEntries")}
               </Text>
             ) : (
-              recent.map((t) => (
+              recent.map((tx) => (
                 <Pressable
-                  key={t.id}
-                  onPress={() => openCustomer(t.customerId)}
+                  key={tx.id}
+                  onPress={() => openCustomer(tx.customerId)}
                 >
                   <TransactionRow
-                    transaction={t}
-                    title={names.get(t.customerId) ?? "Deleted customer"}
-                    subtitle={t.note || undefined}
+                    transaction={tx}
+                    title={
+                      names.get(tx.customerId) ?? t("common.deletedCustomer")
+                    }
+                    subtitle={tx.note || undefined}
                   />
                 </Pressable>
               ))

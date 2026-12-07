@@ -1,42 +1,45 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import {
   Alert,
   Linking,
+  Platform,
   Pressable,
   ScrollView,
   ToastAndroid,
   View,
 } from "react-native"
-import Text from "@/components/AppText"
 import { router, useLocalSearchParams } from "expo-router"
-import Avatar from "@/components/Avatar"
 import AppButton from "@/components/AppButton"
 import AppInput from "@/components/AppInput"
+import Avatar from "@/components/Avatar"
 import Screen from "@/components/Screen"
+import Text from "@/components/AppText"
+import { useDefaultLimit } from "@/hooks/useDefaultLimit"
+import { useLanguage } from "@/hooks/useLanguage"
+import {
+  requestNotificationPermission,
+  scheduleCollectionReminder,
+} from "@/service/notification.service"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import {
   addTransactionThunk,
   clearTransactionError,
 } from "@/store/transactionSlice"
+import type { TranslationKey } from "@/i18n"
 import { formatMoney, getLimit } from "@/utils/credit"
-import { useEffect } from "react"
-import { useDefaultLimit } from "@/hooks/useDefaultLimit"
-import {
-  requestNotificationPermission,
-  scheduleCollectionReminder,
-} from "@/service/notification.service"
 
 const QUICK_AMOUNTS = [500, 1000, 2000, 5000]
 
-const REMINDERS = [
-  { label: "No reminder", minutes: 0 },
-  { label: "1 min (test)", minutes: 1 },
-  { label: "3 days", minutes: 3 * 24 * 60 },
-  { label: "1 week", minutes: 7 * 24 * 60 },
-  { label: "2 weeks", minutes: 14 * 24 * 60 },
+const REMINDERS: { labelKey: TranslationKey; minutes: number }[] = [
+  { labelKey: "entry.noReminder", minutes: 0 },
+  { labelKey: "entry.test1min", minutes: 1 },
+  { labelKey: "entry.days3", minutes: 3 * 24 * 60 },
+  { labelKey: "entry.week1", minutes: 7 * 24 * 60 },
+  { labelKey: "entry.weeks2", minutes: 14 * 24 * 60 },
 ]
 
 export default function AddEntry() {
+  const { t } = useLanguage()
   const params = useLocalSearchParams<{ customerId?: string; type?: string }>()
   const dispatch = useAppDispatch()
   const userId = useAppSelector((state) => state.auth.user?.uid)
@@ -46,7 +49,6 @@ export default function AddEntry() {
   const remindersEnabled = useAppSelector(
     (state) => state.settings.remindersEnabled,
   )
-  const [remindMinutes, setRemindMinutes] = useState(0)
 
   const [type, setType] = useState<"credit" | "payment">(
     params.type === "payment" ? "payment" : "credit",
@@ -55,7 +57,8 @@ export default function AddEntry() {
   const [search, setSearch] = useState("")
   const [amount, setAmount] = useState("")
   const [note, setNote] = useState("")
-  const [formError, setFormError] = useState("")
+  const [remindMinutes, setRemindMinutes] = useState(0)
+  const [formError, setFormError] = useState<TranslationKey | "">("")
 
   useEffect(() => {
     dispatch(clearTransactionError())
@@ -84,30 +87,34 @@ export default function AddEntry() {
   const overpaid =
     !!customer && validAmount && type === "payment" && newBalance < 0
 
-  const setupReminder = async () => {
-    if (!customer) return
+  const setupReminder = async (
+    customerId: string,
+    name: string,
+    balance: number,
+    minutes: number,
+  ) => {
     try {
       const allowed = await requestNotificationPermission()
       if (!allowed) {
-        Alert.alert(
-          "Notifications are off",
-          "Allow notifications for this app in your phone settings to get payment reminders.",
-          [
-            { text: "Cancel", style: "cancel" },
-            { text: "Open settings", onPress: () => Linking.openSettings() },
-          ],
-        )
+        Alert.alert(t("profile.notifOffTitle"), t("profile.notifOffBody"), [
+          { text: t("common.cancel"), style: "cancel" },
+          {
+            text: t("common.openSettings"),
+            onPress: () => Linking.openSettings(),
+          },
+        ])
         return
       }
       await scheduleCollectionReminder({
-        customerId: customer.id,
-        customerName: customer.name,
-        balance: newBalance,
-        minutes: remindMinutes,
+        customerId,
+        title: t("notif.title"),
+        body: t("notif.body", { name, amount: formatMoney(balance) }),
+        minutes,
       })
-      ToastAndroid.show("Reminder set ✓", ToastAndroid.SHORT)
-    } catch (error) {
-      Alert.alert("Reminder could not be set", String(error))
+      if (Platform.OS === "android")
+        ToastAndroid.show(t("notif.set"), ToastAndroid.SHORT)
+    } catch (e) {
+      Alert.alert(t("notif.failed"), String(e))
     }
   }
 
@@ -126,25 +133,36 @@ export default function AddEntry() {
     )
 
     if (addTransactionThunk.fulfilled.match(result)) {
-      if (type === "credit" && remindMinutes > 0 && remindersEnabled) {
-        await setupReminder()
-      }
+      const wantsReminder =
+        type === "credit" && remindMinutes > 0 && remindersEnabled
       router.back()
+      if (wantsReminder) {
+        void setupReminder(
+          customer.id,
+          customer.name,
+          newBalance,
+          remindMinutes,
+        )
+      }
     }
   }
 
   const handleSave = () => {
-    if (!customer) return setFormError("Please select a customer.")
-    if (!validAmount) return setFormError("Enter a valid amount.")
+    if (!customer) return setFormError("entry.errorCustomer")
+    if (!validAmount) return setFormError("entry.errorAmount")
     setFormError("")
 
     if (exceeds) {
       Alert.alert(
-        "Over credit limit",
-        `${customer.name}’s balance will be ${formatMoney(newBalance)}, over the ${formatMoney(limit)} limit. Continue?`,
+        t("entry.overLimitTitle"),
+        t("entry.overLimitBody", {
+          name: customer.name,
+          balance: formatMoney(newBalance),
+          limit: formatMoney(limit),
+        }),
         [
-          { text: "Cancel", style: "cancel" },
-          { text: "Continue", onPress: save },
+          { text: t("common.cancel"), style: "cancel" },
+          { text: t("common.continue"), onPress: save },
         ],
       )
     } else {
@@ -152,41 +170,43 @@ export default function AddEntry() {
     }
   }
 
-  const message = formError || error
+  const messageKey = formError || (error as TranslationKey | null)
 
   return (
     <Screen back>
       <Text className="mt-6 text-3xl font-extrabold text-ink dark:text-night-ink">
-        New entry
+        {t("entry.title")}
       </Text>
 
       <View className="mt-5 flex-row rounded-2xl bg-sand p-1 dark:bg-night-surface">
-        {(["credit", "payment"] as const).map((t) => (
+        {(["credit", "payment"] as const).map((kind) => (
           <Pressable
-            key={t}
-            onPress={() => setType(t)}
+            key={kind}
+            onPress={() => setType(kind)}
             className={`flex-1 items-center rounded-xl py-3 ${
-              type === t ? "bg-brand dark:bg-brand-night" : ""
+              type === kind ? "bg-brand dark:bg-brand-night" : ""
             }`}
           >
             <Text
               className={`text-sm font-bold ${
-                type === t
+                type === kind
                   ? "text-white dark:text-night"
                   : "text-muted dark:text-night-muted"
               }`}
             >
-              {t === "credit" ? "Credit given" : "Payment received"}
+              {kind === "credit"
+                ? t("entry.creditGiven")
+                : t("entry.paymentReceived")}
             </Text>
           </Pressable>
         ))}
       </View>
 
       <Text className="mb-2 mt-6 text-base font-bold text-ink dark:text-night-ink">
-        Customer
+        {t("entry.customer")}
       </Text>
       <AppInput
-        placeholder="Search name, nickname or phone"
+        placeholder={t("customers.search")}
         value={search}
         onChangeText={setSearch}
       />
@@ -223,13 +243,16 @@ export default function AddEntry() {
 
       {customer ? (
         <Text className="mt-3 text-xs text-muted dark:text-night-muted">
-          {customer.name} · balance {formatMoney(customer.balance)} · limit{" "}
-          {formatMoney(limit)}
+          {t("entry.summary", {
+            name: customer.name,
+            balance: formatMoney(customer.balance),
+            limit: formatMoney(limit),
+          })}
         </Text>
       ) : null}
 
       <Text className="mb-2 mt-6 text-base font-bold text-ink dark:text-night-ink">
-        Amount (Rs.)
+        {t("entry.amount")}
       </Text>
       <AppInput
         placeholder="0"
@@ -253,7 +276,7 @@ export default function AddEntry() {
 
       <View className="mt-4">
         <AppInput
-          placeholder="Note (sugar, flour…)"
+          placeholder={t("entry.notePlaceholder")}
           value={note}
           onChangeText={setNote}
         />
@@ -262,7 +285,7 @@ export default function AddEntry() {
       {type === "credit" && remindersEnabled ? (
         <View className="mt-5">
           <Text className="mb-2 text-base font-bold text-ink dark:text-night-ink">
-            Remind me
+            {t("entry.remindMe")}
           </Text>
           <View className="flex-row flex-wrap gap-2">
             {REMINDERS.map((r) => (
@@ -282,7 +305,7 @@ export default function AddEntry() {
                       : "text-ink dark:text-night-ink"
                   }`}
                 >
-                  {r.label}
+                  {t(r.labelKey)}
                 </Text>
               </Pressable>
             ))}
@@ -292,31 +315,37 @@ export default function AddEntry() {
 
       {exceeds && customer ? (
         <View className="mt-4 rounded-2xl bg-warn/15 p-4 dark:bg-warn-night/15">
-          <Text className="text-sm leading-6 text-warn dark:text-warn-night">
-            <Text className="font-bold">Heads up! </Text>
-            {customer.name.split(" ")[0]}’s balance will be{" "}
-            {formatMoney(newBalance)}, over the {formatMoney(limit)} limit. You
-            can still continue.
+          <Text className="text-sm text-warn dark:text-warn-night">
+            <Text className="font-bold">{t("entry.warningTitle")} </Text>
+            {t("entry.warningBody", {
+              name: customer.name.split(" ")[0],
+              balance: formatMoney(newBalance),
+              limit: formatMoney(limit),
+            })}
           </Text>
         </View>
       ) : customer && validAmount ? (
         <Text className="mt-4 text-sm text-muted dark:text-night-muted">
-          New balance:{" "}
+          {t("entry.newBalance")}{" "}
           <Text className="font-bold text-ink dark:text-night-ink">
             {formatMoney(newBalance)}
           </Text>
-          {overpaid ? "  (payment is more than the balance)" : ""}
+          {overpaid ? `  ${t("entry.overpaid")}` : ""}
         </Text>
       ) : null}
 
-      {message ? (
+      {messageKey ? (
         <Text className="mt-4 text-sm text-danger dark:text-danger-night">
-          {message}
+          {t(messageKey)}
         </Text>
       ) : null}
 
       <View className="mt-6">
-        <AppButton title="Save entry" onPress={handleSave} loading={loading} />
+        <AppButton
+          title={t("entry.save")}
+          onPress={handleSave}
+          loading={loading}
+        />
       </View>
     </Screen>
   )

@@ -1,14 +1,3 @@
-import AppInput from "@/components/AppInput"
-import Text from "@/components/AppText"
-import CustomerRow from "@/components/CustomerRow"
-import { colors } from "@/constants/colors"
-import { useDefaultLimit } from "@/hooks/useDefaultLimit"
-import { fetchCustomers } from "@/store/customerSlice"
-import { useAppDispatch, useAppSelector } from "@/store/hooks"
-import { CreditStatus, getStatus } from "@/utils/credit"
-import MaterialIcons from "@react-native-vector-icons/material-icons"
-import { router, useLocalSearchParams } from "expo-router"
-import { useColorScheme } from "nativewind"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import {
   ActivityIndicator,
@@ -17,26 +6,42 @@ import {
   RefreshControl,
   View,
 } from "react-native"
-import Animated, { FadeInDown } from "react-native-reanimated"
 import { SafeAreaView } from "react-native-safe-area-context"
+import { router, useLocalSearchParams } from "expo-router"
+import Animated, { FadeInDown } from "react-native-reanimated"
+import MaterialIcons from "@react-native-vector-icons/material-icons"
+import AppInput from "@/components/AppInput"
+import CustomerRow from "@/components/CustomerRow"
+import Text from "@/components/AppText"
+import { colors } from "@/constants/colors"
+import { useDefaultLimit } from "@/hooks/useDefaultLimit"
+import { useLanguage } from "@/hooks/useLanguage"
+import { useTheme } from "@/hooks/useTheme"
+import { useAppDispatch, useAppSelector } from "@/store/hooks"
+import { fetchCustomers } from "@/store/customerSlice"
+import type { TranslationKey } from "@/i18n"
+import { CreditStatus, getStatus, STATUS_KEY } from "@/utils/credit"
 
-const FILTERS: { key: "all" | CreditStatus; label: string }[] = [
-  { key: "all", label: "All" },
-  { key: "over", label: "Over limit" },
-  { key: "near", label: "Near limit" },
-  { key: "good", label: "Good" },
+type Filter = "all" | CreditStatus
+
+const FILTERS: { key: Filter; labelKey: TranslationKey }[] = [
+  { key: "all", labelKey: "filter.all" },
+  { key: "over", labelKey: STATUS_KEY.over },
+  { key: "near", labelKey: STATUS_KEY.near },
+  { key: "good", labelKey: STATUS_KEY.good },
 ]
 
 export default function Customers() {
+  const { t } = useLanguage()
   const dispatch = useAppDispatch()
-  const { colorScheme } = useColorScheme()
-  const theme = colors[colorScheme === "dark" ? "dark" : "light"]
+  const { isDark } = useTheme()
+  const theme = colors[isDark ? "dark" : "light"]
   const user = useAppSelector((state) => state.auth.user)
   const { items, loading, error } = useAppSelector((state) => state.customers)
   const defaultLimit = useDefaultLimit()
 
   const [query, setQuery] = useState("")
-  const [filter, setFilter] = useState<"all" | CreditStatus>("all")
+  const [filter, setFilter] = useState<Filter>("all")
   const [refreshing, setRefreshing] = useState(false)
 
   const params = useLocalSearchParams<{ filter?: string; t?: string }>()
@@ -78,21 +83,21 @@ export default function Customers() {
       <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
         <View className="px-5 pb-2 pt-4">
           <Text className="text-2xl font-extrabold text-ink dark:text-night-ink">
-            Customers{" "}
-            <Text className="text-base font-normal text-muted dark:text-night-muted">
+            {t("tab.customers")}{" "}
+            <Text className="text-base text-muted dark:text-night-muted">
               · {items.length}
             </Text>
           </Text>
 
           <View className="my-3">
             <AppInput
-              placeholder="Search name, nickname or phone"
+              placeholder={t("customers.search")}
               value={query}
               onChangeText={setQuery}
             />
           </View>
 
-          <View className="flex-row gap-2">
+          <View className="flex-row flex-wrap gap-2">
             {FILTERS.map((f) => (
               <Pressable
                 key={f.key}
@@ -110,7 +115,7 @@ export default function Customers() {
                       : "text-ink dark:text-night-ink"
                   }`}
                 >
-                  {f.label}
+                  {t(f.labelKey)}
                 </Text>
               </Pressable>
             ))}
@@ -118,7 +123,7 @@ export default function Customers() {
 
           {error ? (
             <Text className="mt-3 text-sm text-danger dark:text-danger-night">
-              {error}
+              {t(error as TranslationKey)}
             </Text>
           ) : null}
         </View>
@@ -155,8 +160,8 @@ export default function Customers() {
             ListEmptyComponent={
               <Text className="mt-16 text-center text-sm text-muted dark:text-night-muted">
                 {items.length === 0
-                  ? "No customers yet. Tap + to add your first customer."
-                  : "No customers found."}
+                  ? t("customers.emptyNone")
+                  : t("customers.emptyFound")}
               </Text>
             }
           />
@@ -169,7 +174,7 @@ export default function Customers() {
           <MaterialIcons
             name="add"
             size={28}
-            color={colorScheme === "dark" ? "#1B1512" : "#fff"}
+            color={isDark ? "#1B1512" : "#fff"}
           />
         </Pressable>
       </SafeAreaView>

@@ -1,11 +1,15 @@
 import { ReactNode, useEffect, useState } from "react"
-import { Alert, View, Pressable } from "react-native"
-import Text from "@/components/AppText"
+import { Alert, Pressable, View } from "react-native"
 import { router, useLocalSearchParams } from "expo-router"
-import Screen from "@/components/Screen"
-import AppInput from "@/components/AppInput"
+import * as Contacts from "expo-contacts/legacy"
 import AppButton from "@/components/AppButton"
+import AppInput from "@/components/AppInput"
+import Avatar from "@/components/Avatar"
+import Screen from "@/components/Screen"
+import Text from "@/components/AppText"
 import { useDefaultLimit } from "@/hooks/useDefaultLimit"
+import { useLanguage } from "@/hooks/useLanguage"
+import { pickCustomerPhoto, PhotoSource } from "@/service/image.service"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import {
   addCustomerThunk,
@@ -13,12 +17,10 @@ import {
   deleteCustomerThunk,
   updateCustomerThunk,
 } from "@/store/customerSlice"
-import { CustomerInput } from "@/types"
-import { formatMoney } from "@/utils/credit"
 import { removeTransactionsOfCustomer } from "@/store/transactionSlice"
-import Avatar from "@/components/Avatar"
-import { pickCustomerPhoto, PhotoSource } from "@/service/image.service"
-import * as Contacts from "expo-contacts/legacy"
+import { CustomerInput } from "@/types"
+import type { TranslationKey } from "@/i18n"
+import { formatMoney } from "@/utils/credit"
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -32,6 +34,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export default function CustomerForm() {
+  const { t } = useLanguage()
   const { id } = useLocalSearchParams<{ id?: string }>()
   const dispatch = useAppDispatch()
   const userId = useAppSelector((state) => state.auth.user?.uid)
@@ -51,7 +54,7 @@ export default function CustomerForm() {
     customer?.creditLimit?.toString() ?? "",
   )
   const [photo, setPhoto] = useState<string | null>(customer?.photo ?? null)
-  const [formError, setFormError] = useState("")
+  const [formError, setFormError] = useState<TranslationKey | "">("")
 
   useEffect(() => {
     dispatch(clearCustomerError())
@@ -62,20 +65,14 @@ export default function CustomerForm() {
       const picked = await pickCustomerPhoto(source)
       if (picked) setPhoto(picked)
     } catch {
-      Alert.alert(
-        "Permission needed",
-        "Please allow camera access in your phone settings to take a photo.",
-      )
+      Alert.alert(t("form.permissionTitle"), t("form.cameraDeniedBody"))
     }
   }
 
   const handleImportContact = async () => {
     const { status } = await Contacts.requestPermissionsAsync()
     if (status !== "granted") {
-      Alert.alert(
-        "Permission needed",
-        "Please allow contacts access to import a customer.",
-      )
+      Alert.alert(t("form.permissionTitle"), t("form.contactsDeniedBody"))
       return
     }
 
@@ -91,12 +88,11 @@ export default function CustomerForm() {
   const handleSave = async () => {
     const limit = creditLimit.trim()
 
-    if (!name.trim()) return setFormError("Customer name is required.")
+    if (!name.trim()) return setFormError("form.errorName")
     if (!/^[0-9+ ]{9,15}$/.test(phone.trim()))
-      return setFormError("Enter a valid phone number.")
-    if (limit && (isNaN(Number(limit)) || Number(limit) <= 0)) {
-      return setFormError("Credit limit must be a positive number.")
-    }
+      return setFormError("form.errorPhone")
+    if (limit && (isNaN(Number(limit)) || Number(limit) <= 0))
+      return setFormError("form.errorLimit")
     setFormError("")
 
     const input: CustomerInput = {
@@ -125,12 +121,12 @@ export default function CustomerForm() {
   const handleDelete = () => {
     if (!customer || !userId) return
     Alert.alert(
-      "Delete customer?",
-      `${customer.name} and all their entries will be removed permanently.`,
+      t("form.deleteTitle"),
+      t("form.deleteBody", { name: customer.name }),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Delete",
+          text: t("common.delete"),
           style: "destructive",
           onPress: async () => {
             const result = await dispatch(
@@ -146,12 +142,12 @@ export default function CustomerForm() {
     )
   }
 
-  const message = formError || error
+  const messageKey = formError || (error as TranslationKey | null)
 
   return (
     <Screen back>
       <Text className="mt-6 text-3xl font-extrabold text-ink dark:text-night-ink">
-        {isEdit ? "Edit customer" : "New customer"}
+        {isEdit ? t("form.editTitle") : t("form.newTitle")}
       </Text>
 
       <View className="mt-6 items-center gap-3">
@@ -162,7 +158,7 @@ export default function CustomerForm() {
             className="rounded-xl bg-sand px-4 py-2 dark:bg-night-surface"
           >
             <Text className="text-xs font-semibold text-ink dark:text-night-ink">
-              Camera
+              {t("form.camera")}
             </Text>
           </Pressable>
           <Pressable
@@ -170,7 +166,7 @@ export default function CustomerForm() {
             className="rounded-xl bg-sand px-4 py-2 dark:bg-night-surface"
           >
             <Text className="text-xs font-semibold text-ink dark:text-night-ink">
-              Gallery
+              {t("form.gallery")}
             </Text>
           </Pressable>
           {photo ? (
@@ -179,7 +175,7 @@ export default function CustomerForm() {
               className="rounded-xl bg-danger/15 px-4 py-2 dark:bg-danger-night/15"
             >
               <Text className="text-xs font-semibold text-danger dark:text-danger-night">
-                Remove
+                {t("form.remove")}
               </Text>
             </Pressable>
           ) : null}
@@ -189,7 +185,7 @@ export default function CustomerForm() {
       {!isEdit ? (
         <View className="mt-5">
           <AppButton
-            title="Import from contacts"
+            title={t("form.importContacts")}
             variant="outline"
             onPress={handleImportContact}
           />
@@ -197,42 +193,42 @@ export default function CustomerForm() {
       ) : null}
 
       <View className="mt-6 gap-4">
-        <Field label="Full name *">
+        <Field label={t("form.fullName")}>
           <AppInput
-            placeholder="e.g. Nimal Perera"
+            placeholder={t("form.namePlaceholder")}
             value={name}
             onChangeText={setName}
             autoCapitalize="words"
           />
         </Field>
-        <Field label="Nickname (optional)">
+        <Field label={t("form.nickname")}>
           <AppInput
-            placeholder="e.g. Upper-house Nimal"
+            placeholder={t("form.nicknamePlaceholder")}
             value={nickname}
             onChangeText={setNickname}
             autoCapitalize="words"
           />
         </Field>
-        <Field label="Phone number *">
+        <Field label={t("form.phone")}>
           <AppInput
-            placeholder="07X XXX XXXX"
+            placeholder={t("form.phonePlaceholder")}
             value={phone}
             onChangeText={setPhone}
             keyboardType="phone-pad"
           />
         </Field>
-        <Field label="Address (optional)">
+        <Field label={t("form.address")}>
           <AppInput
-            placeholder="Address"
+            placeholder={t("form.addressPlaceholder")}
             value={address}
             onChangeText={setAddress}
           />
         </Field>
         <Field
-          label={`Credit limit (empty = default ${formatMoney(defaultLimit)})`}
+          label={t("form.limitLabel", { limit: formatMoney(defaultLimit) })}
         >
           <AppInput
-            placeholder="e.g. 10000"
+            placeholder={t("form.limitPlaceholder")}
             value={creditLimit}
             onChangeText={setCreditLimit}
             keyboardType="numeric"
@@ -240,21 +236,21 @@ export default function CustomerForm() {
         </Field>
       </View>
 
-      {message ? (
+      {messageKey ? (
         <Text className="mt-4 text-sm text-danger dark:text-danger-night">
-          {message}
+          {t(messageKey)}
         </Text>
       ) : null}
 
       <View className="mt-6 gap-3">
         <AppButton
-          title={isEdit ? "Save changes" : "Save customer"}
+          title={isEdit ? t("form.saveChanges") : t("form.saveCustomer")}
           onPress={handleSave}
           loading={loading}
         />
         {isEdit ? (
           <AppButton
-            title="Delete customer"
+            title={t("form.deleteCustomer")}
             variant="outline"
             onPress={handleDelete}
           />

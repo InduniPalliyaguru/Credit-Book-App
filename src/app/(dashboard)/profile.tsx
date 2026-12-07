@@ -1,5 +1,14 @@
 import { ComponentProps, ReactNode, useState } from "react"
-import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Switch, View } from "react-native"
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  Switch,
+  View,
+} from "react-native"
 import Text from "@/components/AppText"
 import { SafeAreaView } from "react-native-safe-area-context"
 import * as LocalAuthentication from "expo-local-authentication"
@@ -11,12 +20,18 @@ import LanguageToggle from "@/components/LanguageToggle"
 import { colors } from "@/constants/colors"
 import { useLanguage } from "@/hooks/useLanguage"
 import { useTheme } from "@/hooks/useTheme"
-import { requestNotificationPermission } from "@/service/notification.service"
+import {
+  requestNotificationPermission,
+  sendTestNotification,
+} from "@/service/notification.service"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import { logoutThunk } from "@/store/authSlice"
 import { updateSettingsThunk } from "@/store/settingsSlice"
 import { AppSettings } from "@/types"
 import { formatMoney } from "@/utils/credit"
+import { LANGUAGES } from "@/i18n"
+
+const LANGUAGE_LABELS = { en: "EN", si: "සිං", ta: "தமிழ்" } as const
 
 type IconName = ComponentProps<typeof MaterialIcons>["name"]
 
@@ -106,6 +121,15 @@ export default function Profile() {
     update({ biometricEnabled: value })
   }
 
+  const handleTestNotification = async () => {
+    const allowed = await requestNotificationPermission()
+    if (!allowed) {
+      Alert.alert(t("profile.notifOffTitle"), t("profile.notifOffBody"))
+      return
+    }
+    await sendTestNotification(t("notif.testTitle"), t("notif.testBody"))
+  }
+
   const trackColor = { false: `${theme.muted}55`, true: theme.brand }
 
   return (
@@ -153,7 +177,7 @@ export default function Profile() {
 
           <SettingRow icon="sms" label={t("profile.smsLanguage")}>
             <View className="flex-row rounded-xl bg-sand p-1 dark:bg-night-surface">
-              {(["en", "si", "ta"] as const).map((code) => (
+              {LANGUAGES.map((code) => (
                 <Pressable
                   key={code}
                   onPress={() => update({ smsLanguage: code })}
@@ -170,7 +194,7 @@ export default function Profile() {
                         : "text-muted dark:text-night-muted"
                     }`}
                   >
-                    {code === "en" ? "EN" : code === "si" ? "සිං" : "தமிழ்"}
+                    {LANGUAGE_LABELS[code]}
                   </Text>
                 </Pressable>
               ))}
@@ -204,6 +228,14 @@ export default function Profile() {
               trackColor={trackColor}
               thumbColor="#fff"
             />
+          </SettingRow>
+
+          <SettingRow
+            icon="notifications-active"
+            label={t("profile.testNotification")}
+            onPress={handleTestNotification}
+          >
+            <MaterialIcons name="chevron-right" size={22} color={theme.muted} />
           </SettingRow>
 
           <View className="mt-4">

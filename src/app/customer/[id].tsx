@@ -1,10 +1,18 @@
+import { useCallback, useMemo } from "react"
+import { Alert, FlatList, Linking, Pressable, View } from "react-native"
+import { router, useLocalSearchParams } from "expo-router"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+import * as SMS from "expo-sms"
+import MaterialIcons from "@react-native-vector-icons/material-icons"
 import AppButton from "@/components/AppButton"
-import Text from "@/components/AppText"
 import Avatar from "@/components/Avatar"
 import StatusBadge from "@/components/StatusBadge"
+import Text from "@/components/AppText"
 import TransactionRow from "@/components/TransactionRow"
 import { colors } from "@/constants/colors"
 import { useDefaultLimit } from "@/hooks/useDefaultLimit"
+import { useLanguage } from "@/hooks/useLanguage"
+import { useTheme } from "@/hooks/useTheme"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import { deleteTransactionThunk } from "@/store/transactionSlice"
 import { Transaction } from "@/types"
@@ -14,20 +22,14 @@ import {
   getLimit,
   getStatus,
 } from "@/utils/credit"
-import MaterialIcons from "@react-native-vector-icons/material-icons"
-import { router, useLocalSearchParams } from "expo-router"
-import * as SMS from "expo-sms"
-import { useColorScheme } from "nativewind"
-import { useCallback, useMemo } from "react"
-import { Alert, FlatList, Linking, Pressable, View } from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 export default function CustomerDetail() {
+  const { t } = useLanguage()
   const { id } = useLocalSearchParams<{ id: string }>()
   const dispatch = useAppDispatch()
   const insets = useSafeAreaInsets()
-  const { colorScheme } = useColorScheme()
-  const theme = colors[colorScheme === "dark" ? "dark" : "light"]
+  const { isDark } = useTheme()
+  const theme = colors[isDark ? "dark" : "light"]
   const defaultLimit = useDefaultLimit()
   const shopName = useAppSelector((state) => state.auth.user?.displayName)
   const smsLanguage = useAppSelector((state) => state.settings.smsLanguage)
@@ -37,52 +39,36 @@ export default function CustomerDetail() {
   )
   const allTransactions = useAppSelector((state) => state.transactions.items)
   const history = useMemo(
-    () => allTransactions.filter((t) => t.customerId === id),
+    () => allTransactions.filter((tx) => tx.customerId === id),
     [allTransactions, id],
   )
 
   const handleDeleteEntry = useCallback(
-    (t: Transaction) => {
+    (tx: Transaction) => {
       Alert.alert(
-        "Delete entry?",
-        `${formatMoney(t.amount)} ${t.type} will be removed and the balance adjusted.`,
-        [
-          { text: "Cancel", style: "cancel" },
+        t("detail.deleteEntryTitle"),
+        t(
+          tx.type === "credit"
+            ? "detail.deleteEntryCredit"
+            : "detail.deleteEntryPayment",
           {
-            text: "Delete",
+            amount: formatMoney(tx.amount),
+          },
+        ),
+        [
+          { text: t("common.cancel"), style: "cancel" },
+          {
+            text: t("common.delete"),
             style: "destructive",
-            onPress: () => dispatch(deleteTransactionThunk(t)),
+            onPress: () => dispatch(deleteTransactionThunk(tx)),
           },
         ],
       )
     },
-    [dispatch],
+    [dispatch, t],
   )
 
   if (!customer) return null
-
-  const sendReminder = async () => {
-    if (customer.balance <= 0) {
-      Alert.alert(
-        "Nothing to remind",
-        `${customer.name} has no outstanding balance.`,
-      )
-      return
-    }
-    if (!(await SMS.isAvailableAsync())) {
-      Alert.alert("SMS not available", "This device can’t send SMS messages.")
-      return
-    }
-    await SMS.sendSMSAsync(
-      [customer.phone],
-      buildReminderMessage(
-        customer.name,
-        shopName ?? "our shop",
-        customer.balance,
-        smsLanguage,
-      ),
-    )
-  }
 
   const status = getStatus(customer, defaultLimit)
   const limit = getLimit(customer, defaultLimit)
@@ -99,6 +85,32 @@ export default function CustomerDetail() {
       pathname: "/add-entry",
       params: { customerId: customer.id, type },
     })
+
+  const sendReminder = async () => {
+    if (customer.balance <= 0) {
+      Alert.alert(
+        t("detail.noBalanceTitle"),
+        t("detail.noBalanceBody", { name: customer.name }),
+      )
+      return
+    }
+    if (!(await SMS.isAvailableAsync())) {
+      Alert.alert(
+        t("detail.smsUnavailableTitle"),
+        t("detail.smsUnavailableBody"),
+      )
+      return
+    }
+    await SMS.sendSMSAsync(
+      [customer.phone],
+      buildReminderMessage(
+        customer.name,
+        shopName ?? "",
+        customer.balance,
+        smsLanguage,
+      ),
+    )
+  }
 
   const header = (
     <View>
@@ -147,7 +159,7 @@ export default function CustomerDetail() {
 
       <View className="-mt-12 mx-5 rounded-3xl bg-white p-5 dark:bg-night-card">
         <Text className="text-xs text-muted dark:text-night-muted">
-          Current balance
+          {t("detail.balance")}
         </Text>
         <View className="mb-3 mt-1 flex-row items-center justify-between">
           <Text className="text-3xl font-extrabold text-ink dark:text-night-ink">
@@ -165,17 +177,20 @@ export default function CustomerDetail() {
           />
         </View>
         <Text className="mt-2 text-xs text-muted dark:text-night-muted">
-          Limit {formatMoney(limit)} · {percent}% used
+          {t("detail.limitUsed", { limit: formatMoney(limit), percent })}
         </Text>
       </View>
 
       <View className="mx-5 mt-4 flex-row gap-3">
         <View className="flex-1">
-          <AppButton title="+ Credit" onPress={() => openAddEntry("credit")} />
+          <AppButton
+            title={t("common.addCredit")}
+            onPress={() => openAddEntry("credit")}
+          />
         </View>
         <View className="flex-1">
           <AppButton
-            title="+ Payment"
+            title={t("common.addPayment")}
             variant="outline"
             onPress={() => openAddEntry("payment")}
           />
@@ -195,7 +210,7 @@ export default function CustomerDetail() {
       </View>
 
       <Text className="mx-5 mb-2 mt-6 text-base font-bold text-ink dark:text-night-ink">
-        History
+        {t("detail.history")}
       </Text>
     </View>
   )
@@ -211,7 +226,8 @@ export default function CustomerDetail() {
             <TransactionRow
               transaction={item}
               title={
-                item.note || (item.type === "credit" ? "Credit" : "Payment")
+                item.note ||
+                t(item.type === "credit" ? "type.credit" : "type.payment")
               }
               onDelete={handleDeleteEntry}
             />
@@ -220,7 +236,7 @@ export default function CustomerDetail() {
         ItemSeparatorComponent={() => <View className="h-2" />}
         ListEmptyComponent={
           <Text className="mt-8 text-center text-sm text-muted dark:text-night-muted">
-            No entries yet. Tap “+ Credit” to add one.
+            {t("detail.empty")}
           </Text>
         }
         contentContainerClassName="pb-10"

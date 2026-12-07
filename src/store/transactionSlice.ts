@@ -7,7 +7,7 @@ import {
   PayloadAction,
 } from "@reduxjs/toolkit"
 import * as transactionService from "@/service/transaction.service"
-import { getDataErrorMessage } from "@/utils/firebaseError"
+import { getDataErrorKey } from "@/utils/firebaseError"
 import { logoutThunk } from "./authSlice"
 import { Transaction, TransactionInput } from "@/types"
 
@@ -36,7 +36,7 @@ export const fetchTransactions = createAsyncThunk<
   try {
     return await transactionService.getTransactions(userId)
   } catch (e) {
-    return rejectWithValue(getDataErrorMessage(e))
+    return rejectWithValue(getDataErrorKey(e))
   }
 })
 
@@ -48,7 +48,7 @@ export const addTransactionThunk = createAsyncThunk<
   try {
     return await transactionService.addTransaction(userId, input)
   } catch (e) {
-    return rejectWithValue(getDataErrorMessage(e))
+    return rejectWithValue(getDataErrorKey(e))
   }
 })
 
@@ -61,7 +61,7 @@ export const deleteTransactionThunk = createAsyncThunk<
     await transactionService.deleteTransaction(transaction)
     return transaction
   } catch (e) {
-    return rejectWithValue(getDataErrorMessage(e))
+    return rejectWithValue(getDataErrorKey(e))
   }
 })
 

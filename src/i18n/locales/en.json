@@ -165,7 +165,7 @@
   "notif.testTitle": "Credo test notification",
   "notif.testBody": "If you can see this, notifications are working.",
 
-  "sms.reminder": "Hello {{name}}, this is a friendly reminder from {{shop}}: your outstanding balance is {{amount}}. Thank you!",
+  "sms.reminder": "Hello👋 {{name}}, this is a friendly reminder from {{shop}}: your outstanding balance is {{amount}}. Thank you!",
 
   "profile.title": "Profile",
   "profile.preferences": "Preferences",
