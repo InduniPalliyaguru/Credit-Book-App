@@ -22,6 +22,7 @@ import {
   getStatus,
 } from "@/utils/credit"
 import HeroHeader from "@/components/HeroHeader"
+import { useShop } from "@/hooks/useShop"
 
 export default function CustomerDetail() {
   const { t } = useLanguage()
@@ -30,7 +31,7 @@ export default function CustomerDetail() {
   const { isDark } = useTheme()
   const theme = colors[isDark ? "dark" : "light"]
   const defaultLimit = useDefaultLimit()
-  const shopName = useAppSelector((state) => state.auth.user?.displayName)
+  const { name: shopName } = useShop()
   const smsLanguage = useAppSelector((state) => state.settings.smsLanguage)
 
   const customer = useAppSelector((state) =>
@@ -104,7 +105,7 @@ export default function CustomerDetail() {
       [customer.phone],
       buildReminderMessage(
         customer.name,
-        shopName ?? "",
+        shopName,
         customer.balance,
         smsLanguage,
       ),

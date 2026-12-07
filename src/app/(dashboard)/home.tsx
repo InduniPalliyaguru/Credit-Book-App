@@ -19,6 +19,7 @@ import type { TranslationKey } from "@/i18n"
 import { formatMoney, getStatus } from "@/utils/credit"
 import { getTodayTotals, getWeeklyCredit } from "@/utils/stats"
 import HeroHeader from "@/components/HeroHeader"
+import { useShop } from "@/hooks/useShop"
 
 const getGreetingKey = (): TranslationKey => {
   const hour = new Date().getHours()
@@ -39,7 +40,7 @@ export default function Home() {
   const defaultLimit = useDefaultLimit()
   const [refreshing, setRefreshing] = useState(false)
 
-  const shopName = user?.displayName ?? ""
+  const shop = useShop()
 
   const total = useMemo(
     () => customers.reduce((sum, c) => sum + c.balance, 0),
@@ -88,8 +89,11 @@ export default function Home() {
     >
       <HeroHeader bottomPadding={80}>
         <View className="flex-row items-center justify-between">
-          <View className="flex-1 flex-row items-center gap-3">
-            <Avatar name={shopName || "?"} size={46} />
+          <Pressable
+            onPress={() => router.push("/profile")}
+            className="flex-1 flex-row items-center gap-3"
+          >
+            <Avatar name={shop.name} photo={shop.photo} size={46} />
             <View className="flex-1">
               <Text className="text-xs text-night-muted">
                 {t(getGreetingKey())}
@@ -98,10 +102,10 @@ export default function Home() {
                 numberOfLines={1}
                 className="text-lg font-extrabold text-white"
               >
-                {shopName}
+                {shop.name}
               </Text>
             </View>
-          </View>
+          </Pressable>
 
           <Pressable
             onPress={toggle}

@@ -9,16 +9,19 @@ import {
   Switch,
   View,
 } from "react-native"
-import Text from "@/components/AppText"
-import { SafeAreaView } from "react-native-safe-area-context"
+import { router } from "expo-router"
 import * as LocalAuthentication from "expo-local-authentication"
 import MaterialIcons from "@react-native-vector-icons/material-icons"
 import AppButton from "@/components/AppButton"
 import AppInput from "@/components/AppInput"
 import Avatar from "@/components/Avatar"
+import HeroHeader from "@/components/HeroHeader"
 import LanguageToggle from "@/components/LanguageToggle"
+import Text from "@/components/AppText"
 import { colors } from "@/constants/colors"
+import { LANGUAGES } from "@/i18n"
 import { useLanguage } from "@/hooks/useLanguage"
+import { useShop } from "@/hooks/useShop"
 import { useTheme } from "@/hooks/useTheme"
 import {
   requestNotificationPermission,
@@ -29,11 +32,10 @@ import { logoutThunk } from "@/store/authSlice"
 import { updateSettingsThunk } from "@/store/settingsSlice"
 import { AppSettings } from "@/types"
 import { formatMoney } from "@/utils/credit"
-import { LANGUAGES } from "@/i18n"
-
-const LANGUAGE_LABELS = { en: "EN", si: "සිං", ta: "தமிழ்" } as const
 
 type IconName = ComponentProps<typeof MaterialIcons>["name"]
+
+const LANGUAGE_LABELS = { en: "EN", si: "සිං", ta: "தமிழ்" } as const
 
 type RowProps = {
   icon: IconName
@@ -53,7 +55,7 @@ function SettingRow({ icon, label, children, onPress }: RowProps) {
       className="flex-row items-center gap-3 rounded-2xl bg-white p-4 dark:bg-night-card"
     >
       <MaterialIcons name={icon} size={22} color={theme.brand} />
-      <Text className="flex-1 text-sm font-semibold leading-5 text-ink dark:text-night-ink">
+      <Text className="flex-1 text-sm font-semibold text-ink dark:text-night-ink">
         {label}
       </Text>
       {children}
@@ -66,6 +68,7 @@ export default function Profile() {
   const dispatch = useAppDispatch()
   const { isDark, toggle } = useTheme()
   const theme = colors[isDark ? "dark" : "light"]
+  const shop = useShop()
   const { user, loading } = useAppSelector((state) => state.auth)
   const settings = useAppSelector((state) => state.settings)
 
@@ -73,7 +76,6 @@ export default function Profile() {
   const [limitText, setLimitText] = useState("")
 
   const uid = user?.uid
-  const shopName = user?.displayName ?? t("profile.yourShop")
 
   const update = (patch: Partial<AppSettings>) => {
     if (uid) dispatch(updateSettingsThunk({ uid, patch }))
@@ -134,31 +136,39 @@ export default function Profile() {
 
   return (
     <View className="flex-1 bg-cream dark:bg-night">
-      <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-        <ScrollView contentContainerClassName="gap-3 px-5 pb-10 pt-4">
-          <Text className="mb-1 text-2xl font-extrabold leading-9 text-ink dark:text-night-ink">
+      <ScrollView contentContainerClassName="pb-10">
+        <HeroHeader bottomPadding={32}>
+          <Text className="text-2xl font-extrabold text-white">
             {t("profile.title")}
           </Text>
 
-          <View className="flex-row items-center gap-4 rounded-3xl bg-white p-4 dark:bg-night-card">
-            <Avatar name={shopName} size={60} />
+          <Pressable
+            onPress={() => router.push("/shop-edit")}
+            className="mt-5 flex-row items-center gap-4 rounded-3xl bg-white/10 p-4 active:opacity-80"
+          >
+            <Avatar name={shop.name} photo={shop.photo} size={64} />
             <View className="flex-1">
               <Text
                 numberOfLines={1}
-                className="text-lg font-extrabold text-ink dark:text-night-ink"
+                className="text-lg font-extrabold text-white"
               >
-                {shopName}
+                {shop.name}
               </Text>
-              <Text
-                numberOfLines={1}
-                className="text-sm text-muted dark:text-night-muted"
-              >
-                {user?.email}
+              <Text numberOfLines={1} className="text-xs text-night-muted">
+                {shop.phone || user?.email}
+              </Text>
+              <Text numberOfLines={1} className="mt-1 text-xs text-[#E3B28A]">
+                {t("profile.tapToEdit")}
               </Text>
             </View>
-          </View>
+            <View className="h-10 w-10 items-center justify-center rounded-xl bg-white/15">
+              <MaterialIcons name="edit" size={20} color="#fff" />
+            </View>
+          </Pressable>
+        </HeroHeader>
 
-          <Text className="mt-3 text-base font-bold text-ink dark:text-night-ink">
+        <View className="gap-3 px-5 pt-5">
+          <Text className="text-base font-bold text-ink dark:text-night-ink">
             {t("profile.preferences")}
           </Text>
 
@@ -250,8 +260,8 @@ export default function Profile() {
           <Text className="mt-2 text-center text-xs text-muted dark:text-night-muted">
             Credo · v1.0.0
           </Text>
-        </ScrollView>
-      </SafeAreaView>
+        </View>
+      </ScrollView>
 
       <Modal
         visible={limitOpen}
@@ -264,10 +274,10 @@ export default function Profile() {
           className="flex-1 justify-center bg-black/50 px-6"
         >
           <View className="rounded-3xl bg-white p-5 dark:bg-night-card">
-            <Text className="text-lg font-extrabold leading-7 text-ink dark:text-night-ink">
+            <Text className="text-lg font-extrabold text-ink dark:text-night-ink">
               {t("profile.defaultLimit")}
             </Text>
-            <Text className="mb-4 mt-1 text-sm leading-6 text-muted dark:text-night-muted">
+            <Text className="mb-4 mt-1 text-sm text-muted dark:text-night-muted">
               {t("profile.limitBody")}
             </Text>
             <AppInput
