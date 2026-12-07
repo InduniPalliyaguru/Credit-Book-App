@@ -1,9 +1,10 @@
 import { memo } from "react"
 import { Pressable, View } from "react-native"
-import Text from "@/components/AppText"
 import MaterialIcons from "@react-native-vector-icons/material-icons"
-import { useColorScheme } from "nativewind"
+import Text from "@/components/AppText"
 import { colors } from "@/constants/colors"
+import { useLanguage } from "@/hooks/useLanguage"
+import { useTheme } from "@/hooks/useTheme"
 import { Transaction } from "@/types"
 import { formatDateTime, formatMoney } from "@/utils/credit"
 
@@ -15,8 +16,9 @@ type Props = {
 }
 
 function TransactionRow({ transaction, title, subtitle, onDelete }: Props) {
-  const { colorScheme } = useColorScheme()
-  const theme = colors[colorScheme === "dark" ? "dark" : "light"]
+  const { t } = useLanguage()
+  const { isDark } = useTheme()
+  const theme = colors[isDark ? "dark" : "light"]
   const isCredit = transaction.type === "credit"
   const tone = isCredit ? theme.danger : theme.success
 
@@ -45,7 +47,7 @@ function TransactionRow({ transaction, title, subtitle, onDelete }: Props) {
           className="text-xs text-muted dark:text-night-muted"
         >
           {subtitle ? `${subtitle} · ` : ""}
-          {formatDateTime(transaction.createdAt)}
+          {formatDateTime(transaction.createdAt, t)}
         </Text>
       </View>
 

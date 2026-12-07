@@ -1,6 +1,7 @@
 import { View } from "react-native"
 import Text from "@/components/AppText"
-import { CreditStatus, STATUS_LABEL } from "@/utils/credit"
+import { useLanguage } from "@/hooks/useLanguage"
+import { CreditStatus, STATUS_KEY } from "@/utils/credit"
 
 const TONE = {
   over: {
@@ -18,10 +19,12 @@ const TONE = {
 }
 
 export default function StatusBadge({ status }: { status: CreditStatus }) {
+  const { t } = useLanguage()
+
   return (
     <View className={`rounded-lg px-2 py-0.5 ${TONE[status].box}`}>
       <Text className={`text-[11px] font-bold ${TONE[status].text}`}>
-        {STATUS_LABEL[status]}
+        {t(STATUS_KEY[status])}
       </Text>
     </View>
   )
