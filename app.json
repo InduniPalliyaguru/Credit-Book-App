@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Credo",
-    "slug": "credit-book-app",
+    "slug": "credo",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -11,7 +11,7 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
-      "package": "com.induni.creditbook",
+      "package": "com.induni.cred0",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#1F100A"
@@ -45,6 +45,16 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "dd86e894-a599-420e-a42a-c3aa3b93c5c8"
+      }
     }
   }
 }
