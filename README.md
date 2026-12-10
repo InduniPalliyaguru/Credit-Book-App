@@ -10,7 +10,7 @@
 ![React Native](https://img.shields.io/badge/React_Native-Expo-000020?logo=expo&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-FFCA28?logo=firebase&logoColor=black)
-![License](https://img.shields.io/badge/license-MIT-green)
+![License](https://img.shields.io/badge/license-All_rights_reserved-red)
 
 `ITS 2127 · Advanced Mobile Developer · Final Project`
 
@@ -217,9 +217,11 @@ The `preview` profile in `eas.json` produces an installable **APK**.
 
 ## 📄 License
 
-This project is licensed under the [MIT License](LICENSE).
+Copyright © 2026 Induni Palliyaguru. **All rights reserved.**
 
-Copyright © 2026 Induni Palliyaguru. The project was bootstrapped from an [Expo](https://expo.dev) template, which is © 2015-present 650 Industries, Inc. (aka Expo) and is also MIT-licensed.
+You are welcome to install and use the Credo app and to view the source code for evaluation (e.g. portfolio or academic review). Copying, modifying, redistributing or selling the source code or the app is not permitted without written permission. See [LICENSE](LICENSE) for details.
+
+The project was bootstrapped from an [Expo](https://expo.dev) template, which is © 2015-present 650 Industries, Inc. (aka Expo) and MIT-licensed.
 
 ## 👩‍💻 Author
 
