@@ -223,7 +223,7 @@ Copyright © 2026 Induni Palliyaguru. The project was bootstrapped from an [Expo
 
 ## 👩‍💻 Author
 
-**Induni Palliyaguru**: Graduate Diploma in Software Engineering, IJSE (ITS 2127 · Advanced Mobile Developer, final project).
+**Induni Palliyaguru**: Graduate Diploma in Software Engineering, IJSE (ITS 2127 · Advanced Mobile Development, final project).
 
 [![GitHub](https://img.shields.io/badge/GitHub-InduniPalliyaguru-181717?logo=github)](https://github.com/InduniPalliyaguru)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Induni_Palliyaguru-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/induni-palliyaguru-6195a9371/)
